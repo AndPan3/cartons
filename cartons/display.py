@@ -1,15 +1,15 @@
 from .routing import route
 import folium
-from .helpers import Coordinates, _to_folium, _markers, _warning_coords
+from .helpers import Coordinates, _to_folium, _markers, _check_coords
 def map_route(base_url, 
          coords: Coordinates, 
          color:str, weight:int,
          tiles:str,attribution:str,
          osrm_profile: str,
          marker: bool= True):
-    _warning_coords(coords)
     getroute=route(base_url, coords, osrm_profile)
     routecoords = getroute.geometry
+    foliummarkercoords = _to_folium(coords)
     foliumcoords = _to_folium(routecoords) 
     #create_map
     m = folium.Map(
@@ -17,7 +17,7 @@ def map_route(base_url,
         attr=attribution,
         control_scale=True,
     )
-    _markers(marker, foliumcoords, m)
+    _markers(marker, foliummarkercoords, m)
     
     folium.PolyLine(
         foliumcoords,
@@ -28,8 +28,8 @@ def map_route(base_url,
     return m
 
 def draw(coords: Coordinates, color="blue", weight=5,tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",attribution="© MIERUNE"):
-    _warning_coords(coords)
-    coords = _to_folium(coords) 
+    _check_coords(coords)
+    foliumcoords = _to_folium(coords) 
     mc = folium.Map(
         zoom_start=2,
         tiles=tiles,
@@ -38,10 +38,10 @@ def draw(coords: Coordinates, color="blue", weight=5,tiles="https://tile.mierune
     )
 
     folium.PolyLine(
-        coords,
+        foliumcoords,
         color=color,
         weight=weight
     ).add_to(mc)
-    mc.fit_bounds(coords)
+    mc.fit_bounds(foliumcoords)
 
     return mc

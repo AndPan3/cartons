@@ -1,13 +1,11 @@
 import folium
 from .routing import route
-from .helpers import Coordinates, _to_folium, _warning_coords
-
+from .helpers import Coordinates, _to_folium
 def quick_map(
         base_url,
         coords: Coordinates,
         osrm_profile: str
 ):
-    _warning_coords(coords)
     getroute=route(base_url,
                     coords,
                     osrm_profile)

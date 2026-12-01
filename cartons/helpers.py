@@ -8,8 +8,26 @@ def _markers(marker: bool, foliumcoords, m):
         for coordinates in foliumcoords:
             folium.Marker(location=coordinates).add_to(m)
 
-def _warning_coords(coords):
-    if len(coords)<2:
+    
+def _check_coords(coords):
+    if len (coords)<2:
         raise ValueError("At least 2 coordinates are required.")
+
+    for lon, lat in coords:
+        if lat is True or lat is False:
+            raise ValueError("Latitude and Longitude must be numeric values.")
+        if lon is True or lon is False:
+            raise ValueError("Latitude and Longitude must be numeric values.")
+
+        if not isinstance(lon, (int,float)):
+            raise ValueError("Longitude must be an integer or float.")
+        if not isinstance(lat, (int,float)):
+            raise ValueError("Latitude must be an integer or float.")
+
+        if not (-180 <= lon <= 180):
+            raise ValueError("Longitude must be between -180 and 180 degrees.")
+        if not (-90 <= lat <= 90):
+            raise ValueError("Latitude must be between -90 and 90 degrees.")
+
 Coordinate = Sequence[float]
 Coordinates = Sequence[Coordinate]
