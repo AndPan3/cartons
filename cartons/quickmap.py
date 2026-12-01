@@ -15,8 +15,8 @@ def quick_map(
     routecoords = getroute.geometry
     foliumcoords = _to_folium(routecoords)
     sm = folium.Map(
-        tiles="OpenStreetMap",
-        attr="Copyright: OpenStreetMap and OSM Contributors",
+        tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
+        attr="Copyright: MIERUNEs",
         control_scale=True,
 
     )

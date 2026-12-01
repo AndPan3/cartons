@@ -27,8 +27,9 @@ def map_route(base_url,
     m.fit_bounds(foliumcoords)
     return m
 
-def draw(coords: Coordinates, color="blue", weight=5,tiles="CartoDB Positron",attribution="© CartoDB Positron"):
+def draw(coords: Coordinates, color="blue", weight=5,tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",attribution="© MIERUNE"):
     _warning_coords(coords)
+    coords = _to_folium(coords) 
     mc = folium.Map(
         zoom_start=2,
         tiles=tiles,

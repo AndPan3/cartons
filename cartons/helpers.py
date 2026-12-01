@@ -5,12 +5,8 @@ def _to_folium(coords):
 
 def _markers(marker: bool, foliumcoords, m):
     if marker:
-         folium.Marker(
-             location = foliumcoords[0]
-         ).add_to(m)
-         folium.Marker(
-             location = foliumcoords[-1]
-         ).add_to(m)
+        for coordinates in foliumcoords:
+            folium.Marker(location=coordinates).add_to(m)
 
 def _warning_coords(coords):
     if len(coords)<2:
