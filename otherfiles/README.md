@@ -18,12 +18,16 @@ coordinates
     │
     ├── quick_map() ──────────> quick Folium map
     │
+    ├── draw() ───────────────> existing path on a Folium map
+    │
     ├── line_string_route() ──> Shapely LineString
     │
     └── geo_json_geometry() ──> GeoJSON geometry
 ```
 
 ## Preview
+
+Existing route previews; map styles may differ from the current defaults.
 
 ### Geneva → Zürich
 
@@ -71,13 +75,13 @@ print(result.distance)
 print(result.duration)
 ```
 
-Routing coordinates are supplied as:
+All Cartons coordinates are supplied as:
 
 ```text
 [longitude, latitude]
 ```
 
-Cartons requires at least two coordinates.
+Cartons requires at least two coordinate pairs.
 
 ## Quick map
 
@@ -100,7 +104,7 @@ m = cartons.quick_map(
 m.save("route.html")
 ```
 
-`quick_map()` uses a simple predefined map style and automatically fits the map around the returned route.
+`quick_map()` uses MIERUNE tiles, a red route line with a weight of 5, and automatically fits the map around the returned route.
 
 ## Configurable route map
 
@@ -119,8 +123,8 @@ m = cartons.map_route(
     coords,
     color="red",
     weight=5,
-    tiles="CartoDB Positron",
-    attribution="© CartoDB Positron",
+    tiles="OpenStreetMap",
+    attribution="© OpenStreetMap contributors",
     osrm_profile="driving",
     marker=True,
 )
@@ -133,7 +137,7 @@ m.save("route.html")
 - requests a route from OSRM
 - converts the returned `[lon, lat]` geometry to Folium's `[lat, lon]` order
 - draws the route as a `PolyLine`
-- optionally adds start and end markers
+- optionally adds a marker at every original input waypoint, including intermediate waypoints
 - automatically fits the map around the route
 - returns a `folium.Map`
 
@@ -147,8 +151,8 @@ Use it when you already have coordinates that you want to display:
 import cartons
 
 coords = [
-    [46.94686, 7.4442153],
-    [47.3668725, 8.5431302],
+    [7.4442153, 46.94686],
+    [8.5431302, 47.3668725],
 ]
 
 m = cartons.draw(coords)
@@ -156,11 +160,7 @@ m = cartons.draw(coords)
 m.save("line.html")
 ```
 
-Because these coordinates are passed directly to Folium, `draw()` expects:
-
-```text
-[latitude, longitude]
-```
+Like the routing functions, `draw()` expects `[longitude, latitude]` coordinates and converts them to Folium’s coordinate order internally. MIERUNE is the default tile provider.
 
 You can customize the map:
 
@@ -169,14 +169,14 @@ m = cartons.draw(
     coords,
     color="purple",
     weight=7,
-    tiles="CartoDB Positron",
-    attribution="© CartoDB Positron",
+    tiles="OpenStreetMap",
+    attribution="© OpenStreetMap contributors",
 )
 ```
 
 ## Coordinate order
 
-Cartons uses two coordinate conventions depending on what you are doing.
+Since version 1.5.0, all six public Cartons functions use the same coordinate convention.
 
 ### Routing
 
@@ -207,22 +207,24 @@ coords = [
 
 ### Direct drawing
 
-`cartons.draw()` uses Folium-ready coordinates:
+`cartons.draw()` also accepts:
 
 ```text
-[latitude, longitude]
+[longitude, latitude]
 ```
 
 Example:
 
 ```python
 coords = [
-    [46.94686, 7.4442153],
-    [47.3668725, 8.5431302],
+    [7.4442153, 46.94686],
+    [8.5431302, 47.3668725],
 ]
 ```
 
-`map_route()` and `quick_map()` handle the OSRM → Folium coordinate conversion internally.
+`map_route()`, `quick_map()` and `draw()` handle the conversion to Folium’s `[latitude, longitude]` coordinate order internally.
+
+> **Upgrading to 1.5.0:** Older versions of `draw()` accepted `[latitude, longitude]`. Reverse those input pairs when upgrading. The routing functions retain their existing coordinate order.
 
 ## Public API
 
@@ -327,7 +329,7 @@ Calculates a route and displays it on a configurable Folium map.
 | `tiles` | Folium tile provider or tile URL |
 | `attribution` | Attribution for the tile source |
 | `osrm_profile` | Profile passed to OSRM |
-| `marker` | Whether to add start/end markers; defaults to `True` |
+| `marker` | Whether to add markers at all original input waypoints; defaults to `True` |
 
 Returns a `folium.Map`.
 
@@ -341,7 +343,9 @@ A simpler route-to-map helper.
 
 It calculates the route, creates a Folium map, draws the route, fits the map around it, and returns the resulting `folium.Map`.
 
-Use `map_route()` instead when you need custom styling or endpoint markers.
+The default style uses MIERUNE tiles with a red line and a weight of 5. `quick_map()` does not add waypoint markers.
+
+Use `map_route()` instead when you need custom styling or waypoint markers.
 
 ## `draw()`
 
@@ -350,14 +354,14 @@ draw(
     coords,
     color="blue",
     weight=5,
-    tiles="CartoDB Positron",
-    attribution="© CartoDB Positron",
+    tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
+    attribution="© MIERUNE",
 )
 ```
 
 Draws an existing path without contacting OSRM.
 
-`coords` must already be in Folium's `[latitude, longitude]` order.
+`coords` must be in `[longitude, latitude]` order. Cartons handles the conversion to Folium internally.
 
 Returns a `folium.Map`.
 
@@ -427,6 +431,16 @@ The meaning and availability of routing profiles depend on the configured OSRM s
 
 Folium maps load map tiles from the configured tile provider.
 
+`draw()` and `quick_map()` use MIERUNE raster tiles by default:
+
+```text
+https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp
+```
+
+`map_route()` requires a tile provider or tile URL and attribution. `draw()` also accepts custom tiles and attribution. For example, `tiles="OpenStreetMap"` with `attribution="© OpenStreetMap contributors"`.
+
+Check the current [MIERUNE tile documentation](https://mierune.github.io/tiles/) and any underlying data attribution requirements before deploying a map. The default attribution strings in version 1.5.0 have not been independently verified for completeness.
+
 When choosing custom tiles, make sure you follow the provider's usage and attribution requirements.
 
 Cartons does not host or proxy map tiles.
@@ -441,7 +455,7 @@ OSRM route geometry is represented as:
 
 `line_string_route()` preserves that order when constructing the Shapely geometry.
 
-For Folium maps, Cartons internally converts routed geometry to:
+For Folium maps, Cartons internally converts route geometry or original input coordinates to:
 
 ```text
 [latitude, longitude]
@@ -451,7 +465,18 @@ because that is the order expected by Folium/Leaflet.
 
 ## Errors
 
-All public functions that operate on coordinate sequences require at least two coordinates.
+All six public functions validate coordinates through `route()` or `draw()`.
+
+Input requirements:
+
+- At least two coordinate pairs.
+- Exactly two values per pair, in `[longitude, latitude]` order.
+- Values must be integers or floats, excluding booleans.
+- Longitude must be between −180 and 180 degrees, inclusive.
+- Latitude must be between −90 and 90 degrees, inclusive.
+- `NaN` and infinity are not accepted.
+
+Invalid numeric types, values and insufficient coordinate counts raise `ValueError`. Malformed pairs may raise standard Python unpacking errors. Cartons does not automatically detect swapped coordinates if both values are in range.
 
 For example:
 
@@ -473,7 +498,7 @@ Errors from RoutingPy, OSRM, Folium, Shapely, the network, or an invalid server 
 
 ## Testing
 
-Cartons uses automated smoke tests with GitHub Actions.
+Cartons uses automated tests with GitHub Actions. The test scripts are located in `otherfiles/Testing/`.
 
 On pushes and pull requests, CI:
 
@@ -489,7 +514,36 @@ On pushes and pull requests, CI:
 
 If any test script exits with an error, the CI job fails.
 
-This keeps the tests intentionally simple: the smoke suite checks that the package installs and its main public functionality executes successfully.
+The existing test scripts cover:
+
+| File | Coverage |
+|---|---|
+| `imports.py` | All six public functions and callable imports |
+| `route.py` | OSRM arguments, multiple waypoints, validation and live routing |
+| `map_route.py` | Route geometry, waypoint positions and count, marker toggle, styling and map bounds |
+| `quickmap.py` | MIERUNE tiles, coordinate conversion, styling and validation |
+| `draw.py` | Coordinate conversion, styling, tile configuration, bounds and invalid inputs |
+| `formats.py` | Shapely LineString, GeoJSON serialization, coordinate order and validation |
+
+Routing-dependent tests use Python's built-in `unittest.mock` for deterministic checks. `route.py` also performs live requests to the public OSRM demo server by default. The tests inspect generated map objects and HTML, rather than fetching map tiles in a browser.
+
+Run the tests from the repository root after installing Cartons:
+
+```bash
+for test in otherfiles/Testing/*.py; do
+    python "$test" || break
+done
+```
+
+For Fish:
+
+```fish
+for test in otherfiles/Testing/*.py
+    python "$test"; or break
+end
+```
+
+To skip live OSRM requests, set `CARTONS_SKIP_LIVE=1` in the environment before running the tests. No additional test dependencies are required.
 
 ## Development
 
@@ -550,6 +604,6 @@ Cartons is released under the MIT License. See `otherfiles/LICENSE`.
 
 ## AI assistance
 
-The GitHub Actions CI workflow was created with AI assistance.
+The documentation, test scripts and GitHub Actions CI workflow were created or updated with AI assistance.
 
 The Cartons package source code was written by the maintainer.
