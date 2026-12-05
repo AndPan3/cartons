@@ -6,8 +6,6 @@
 [![Cartons CI](https://github.com/AndPan3/cartons/actions/workflows/tests.yml/badge.svg)](https://github.com/AndPan3/cartons/actions/workflows/tests.yml)
 [![PyPI Upload](https://img.shields.io/github/actions/workflow/status/AndPan3/cartons/python-publish.yml?label=PyPI%20Upload&logo=pypi)](https://github.com/AndPan3/cartons/actions/workflows/python-publish.yml)
 
-Documentation is from 1.5.0, please check source code until I update the docs because the order of the inputs changed.
-
 A lightweight Python toolkit for **OSRM routing, route geometry conversion, and interactive Folium maps**.
 
 Cartons provides a small API for going from coordinates to routes, maps, Shapely geometry, and GeoJSON without having to wire together OSRM, RoutingPy, Folium, and Shapely yourself.
@@ -124,11 +122,11 @@ coords = [
 m = cartons.map_route(
     "https://router.project-osrm.org",
     coords,
+    osrm_profile="driving",
     color="red",
     weight=5,
     tiles="OpenStreetMap",
     attribution="© OpenStreetMap contributors",
-    osrm_profile="driving",
     marker=True,
 )
 
@@ -228,6 +226,8 @@ coords = [
 `map_route()`, `quick_map()` and `draw()` handle the conversion to Folium’s `[latitude, longitude]` coordinate order internally.
 
 > **Upgrading to 1.5.0:** Older versions of `draw()` accepted `[latitude, longitude]`. Reverse those input pairs when upgrading. The routing functions retain their existing coordinate order.
+>
+> **Upgrading to 2.0.0:** Coordinate pairs remain `[longitude, latitude]`. The positional argument order changed for `map_route()`, `line_string_route()` and `geo_json_geometry()`. See their signatures below.
 
 ## Public API
 
@@ -312,11 +312,11 @@ Coordinates are visited in the order supplied.
 map_route(
     base_url,
     coords,
+    osrm_profile,
     color,
     weight,
     tiles,
     attribution,
-    osrm_profile,
     marker=True,
 )
 ```
@@ -327,11 +327,11 @@ Calculates a route and displays it on a configurable Folium map.
 |---|---|
 | `base_url` | OSRM server URL |
 | `coords` | Routing coordinates in `[lon, lat]` order |
+| `osrm_profile` | Profile passed to OSRM |
 | `color` | Route line color |
 | `weight` | Route line width |
 | `tiles` | Folium tile provider or tile URL |
 | `attribution` | Attribution for the tile source |
-| `osrm_profile` | Profile passed to OSRM |
 | `marker` | Whether to add markers at all original input waypoints; defaults to `True` |
 
 Returns a `folium.Map`.
@@ -371,19 +371,19 @@ Returns a `folium.Map`.
 ## `line_string_route()`
 
 ```python
-line_string_route(coords, osrm_profile, base_url)
+line_string_route(base_url, coords, osrm_profile)
 ```
 
 Calculates an OSRM route and converts the returned geometry to a Shapely `LineString`.
 
 ```python
 line = cartons.line_string_route(
+    "https://router.project-osrm.org",
     [
         [7.4442153, 46.94686],
         [8.5431302, 47.3668725],
     ],
     "driving",
-    "https://router.project-osrm.org",
 )
 
 print(line)
@@ -396,19 +396,19 @@ The coordinates remain geographic longitude/latitude coordinates.
 ## `geo_json_geometry()`
 
 ```python
-geo_json_geometry(coords, osrm_profile, base_url)
+geo_json_geometry(base_url, coords, osrm_profile)
 ```
 
 Calculates a route, converts it to a Shapely `LineString`, and serializes that geometry as GeoJSON.
 
 ```python
 geojson = cartons.geo_json_geometry(
+    "https://router.project-osrm.org",
     [
         [7.4442153, 46.94686],
         [8.5431302, 47.3668725],
     ],
     "driving",
-    "https://router.project-osrm.org",
 )
 
 print(geojson)
@@ -456,7 +456,7 @@ OSRM route geometry is represented as:
 [longitude, latitude]
 ```
 
-`line_string_route()` preserves that order when constructing the Shapely geometry.
+`line_string_route()` preserves that order when constructing the Shapely geometry, and `geo_json_geometry()` preserves it when serializing to GeoJSON.
 
 For Folium maps, Cartons internally converts route geometry or original input coordinates to:
 
@@ -603,7 +603,7 @@ When changing public functionality, run the smoke-test scripts before submitting
 
 ## License
 
-Cartons is released under the MIT License. See `otherfiles/LICENSE`.
+Cartons is released under the MIT License. See `LICENSE`.
 
 ## AI assistance
 
