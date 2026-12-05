@@ -14,7 +14,7 @@ def quick_map(
     foliumcoords = _to_folium(routecoords)
     sm = folium.Map(
         tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
-        attr="Copyright: © MIERUNEsss",
+        attr="Copyright: © MIERUNE",
         control_scale=True,
 
     )
