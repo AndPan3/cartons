@@ -4,7 +4,7 @@
 [![Python versions](https://img.shields.io/pypi/pyversions/cartons?logo=python&logoColor=white)](https://pypi.org/project/cartons/)
 [![License](https://img.shields.io/github/license/AndPan3/cartons)](LICENSE)
 [![Cartons CI](https://github.com/AndPan3/cartons/actions/workflows/tests.yml/badge.svg)](https://github.com/AndPan3/cartons/actions/workflows/tests.yml)
-
+[![PyPi upload](https://github.com/AndPan3/cartons/actions/workflows/python-publish.yml/badge.svg)](https://github.com/AndPan3/cartons/actions/workflows/python-publish.yml)
 A lightweight Python toolkit for **OSRM routing, route geometry conversion, and interactive Folium maps**.
 
 Cartons provides a small API for going from coordinates to routes, maps, Shapely geometry, and GeoJSON without having to wire together OSRM, RoutingPy, Folium, and Shapely yourself.
