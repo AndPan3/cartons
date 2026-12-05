@@ -2,8 +2,9 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/cartons?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/cartons/)
 [![Python versions](https://img.shields.io/pypi/pyversions/cartons?logo=python&logoColor=white)](https://pypi.org/project/cartons/)
-[![License](https://img.shields.io/github/license/AndPan3/cartons)](otherfiles/LICENSE)
+[![License](https://img.shields.io/github/license/AndPan3/cartons)](LICENSE)
 [![Cartons CI](https://github.com/AndPan3/cartons/actions/workflows/tests.yml/badge.svg)](https://github.com/AndPan3/cartons/actions/workflows/tests.yml)
+[![PyPI Upload](https://img.shields.io/github/actions/workflow/status/AndPan3/cartons/python-publish.yml?label=PyPI%20Upload&logo=pypi)](https://github.com/AndPan3/cartons/actions/workflows/python-publish.yml)
 
 A lightweight Python toolkit for **OSRM routing, route geometry conversion, and interactive Folium maps**.
 
