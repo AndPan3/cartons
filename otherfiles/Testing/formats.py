@@ -1,3 +1,4 @@
+
 import json
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -22,13 +23,13 @@ with patch("cartons.routing.OSRM") as osrm:
         geometry=geometry
     )
 
-    line = line_string_route(coords, "driving", base_url)
+    line = line_string_route(base_url, coords, "driving")
 
     assert isinstance(line, LineString)
     assert [list(p) for p in line.coords] == geometry
     assert line.length > 0
 
-    raw = geo_json_geometry(coords, "driving", base_url)
+    raw = geo_json_geometry(base_url, coords, "driving")
 
     assert isinstance(raw, str)
 
@@ -47,7 +48,7 @@ with patch("cartons.routing.OSRM") as osrm:
 
     for function in (line_string_route, geo_json_geometry):
         try:
-            function([(7, 47)], "driving", base_url)
+            function(base_url, [(7, 47)], "driving")
         except ValueError:
             pass
         else:

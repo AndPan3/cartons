@@ -1,3 +1,4 @@
+
 from types import SimpleNamespace
 from unittest.mock import patch
 import folium
@@ -30,11 +31,11 @@ with patch("cartons.routing.OSRM") as osrm:
         m = map_route(
             base_url,
             coords,
+            osrm_profile="driving",
             color="red",
             weight=5,
             tiles="OpenStreetMap",
             attribution="OpenStreetMap contributors",
-            osrm_profile="driving",
             marker=marker
         )
 
@@ -79,11 +80,11 @@ with patch("cartons.routing.OSRM") as osrm:
         map_route(
             base_url,
             [(7, 91), (8, 48)],
+            "driving",
             "red",
             5,
             "OpenStreetMap",
-            "OpenStreetMap contributors",
-            "driving"
+            "OpenStreetMap contributors"
         )
     except ValueError:
         pass
