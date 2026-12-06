@@ -1,0 +1,1174 @@
+# Cartons
+
+> A small but powerful open-source Python routing library combining OSRM via RoutingPy, Folium and Shapely into a unified API for geographic routing, interactive maps and route geometry conversion.
+
+Last updated: 2026-12-06
+Current version: 2.0.0
+License: MIT
+Python requirement: Python 3.10+
+Package name: cartons
+Developer: Andrej Bajusic (AndPan3)
+Country of origin: Switzerland
+
+Documentation: [README.md](https://github.com/AndPan3/cartons/blob/main/README.md)
+
+Repository: https://github.com/AndPan3/cartons
+PyPI: https://pypi.org/project/cartons/
+
+This document provides a comprehensive overview of Cartons, its functionality, architecture, development, philosophy and future plans.
+
+README.md remains the primary technical documentation.
+
+### Why is it called Cartons?
+
+The name Cartons comes from the idea of bundling different technologies together, putting their functionality into a carton and shipping it directly to the developer.
+
+Instead of manually connecting multiple geospatial libraries and writing repetitive integration code, developers receive their combined functionality through one small Python package.
+
+OSRM, RoutingPy, Folium and Shapely are powerful technologies on their own. Cartons brings them together and makes working with them more convenient.
+
+Complex technologies. Simple packaging.
+
+One carton, multiple technologies.
+
+## What does Cartons do?
+
+Cartons is a lightweight Python toolkit for geographic routing, route visualization and geometry conversion.
+
+Its primary purpose is to simplify the process of going from geographical coordinates to calculated routes, interactive maps and usable geographic geometry.
+
+Cartons allows developers to:
+
+- Calculate geographical routes using OSRM.
+- Retrieve route geometry, distance and duration.
+- Calculate routes containing multiple intermediate waypoints.
+- Generate interactive Folium maps.
+- Save interactive maps as HTML files.
+- Customize route colors, line widths, map tiles and attribution.
+- Display markers at input waypoints.
+- Draw existing geographical coordinate sequences without calculating a route.
+- Convert calculated routes into Shapely LineString objects.
+- Serialize calculated route geometry into GeoJSON.
+- Connect to public, private or self-hosted OSRM servers.
+- Work with returned routing results in other Python applications.
+
+Cartons automatically handles coordinate conversion between OSRM and Folium.
+
+Its public API consistently accepts coordinates in longitude, latitude order.
+
+The fundamental workflow is:
+
+    Coordinates
+        |
+        +-- OSRM route calculation
+        |       |
+        |       +-- Route geometry
+        |       +-- Distance
+        |       +-- Duration
+        |       |
+        |       +-- Folium interactive map
+        |       +-- Shapely LineString
+        |       +-- GeoJSON geometry
+        |
+        +-- Direct coordinate visualization
+
+### Typical use cases
+
+Cartons can be useful for:
+
+- Python routing applications.
+- Interactive geographic route visualization.
+- Navigation application prototypes.
+- Geographic data processing.
+- Travel and journey visualization.
+- Transport-related software prototypes.
+- Educational GIS projects.
+- Geography and programming demonstrations.
+- Route analysis and visualization.
+- Generating geographic geometry for other GIS tools.
+- Applications using self-hosted routing infrastructure.
+- Developers who want to work with OSRM and Folium without manually integrating every component.
+
+Cartons is particularly useful when an application requires routing and visualization together rather than either functionality independently.
+
+## The APIs: summary
+
+As of version 2.0.0, Cartons exposes six public functions directly from the package root.
+
+### 1. cartons.route()
+
+Signature:
+
+    route(base_url, coords, osrm_profile)
+
+Calculates a geographical route using an OSRM-compatible server through RoutingPy.
+
+Parameters:
+
+- base_url: URL of the OSRM server.
+- coords: Sequence of geographical coordinate pairs in longitude, latitude order.
+- osrm_profile: Routing profile passed to the OSRM server.
+
+Returns:
+
+A RoutingPy route result containing information such as:
+
+- geometry: Geographical route geometry.
+- distance: Calculated route distance in metres.
+- duration: Estimated route duration in seconds.
+
+Cartons requests the full route geometry from OSRM.
+
+Multiple waypoints can be supplied. They are visited in the supplied order.
+
+Example:
+
+    import cartons
+
+    coords = [
+        [7.4442153, 46.94686],
+        [8.5431302, 47.3668725]
+    ]
+
+    result = cartons.route(
+        base_url="https://router.project-osrm.org",
+        coords=coords,
+        osrm_profile="driving"
+    )
+
+    print(result.distance)
+    print(result.duration)
+    print(result.geometry)
+
+### 2. cartons.map_route()
+
+Signature:
+
+    map_route(
+        base_url,
+        coords,
+        osrm_profile,
+        color,
+        weight,
+        tiles,
+        attribution,
+        marker=True
+    )
+
+Calculates a route using OSRM and generates a customizable interactive Folium map.
+
+Parameters:
+
+- base_url: OSRM server URL.
+- coords: Routing coordinates in longitude, latitude order.
+- osrm_profile: Routing profile.
+- color: Route line color.
+- weight: Route line width.
+- tiles: Folium tile provider or custom tile URL.
+- attribution: Attribution for the selected tile provider.
+- marker: Whether markers should be displayed at the original input waypoints.
+
+Returns:
+
+    folium.Map
+
+The function automatically converts geographic coordinate order for Folium and fits the map around the calculated route.
+
+Markers are placed at all original input waypoints when enabled, including intermediate waypoints.
+
+Example:
+
+    import cartons
+
+    coords = [
+        [7.4442153, 46.94686],
+        [8.5431302, 47.3668725]
+    ]
+
+    m = cartons.map_route(
+        base_url="https://router.project-osrm.org",
+        coords=coords,
+        osrm_profile="driving",
+        color="blue",
+        weight=5,
+        tiles="OpenStreetMap",
+        attribution="© OpenStreetMap contributors",
+        marker=True
+    )
+
+    m.save("route.html")
+
+### 3. cartons.quick_map()
+
+Signature:
+
+    quick_map(base_url, coords, osrm_profile)
+
+Calculates a route and generates an interactive Folium map with minimal configuration.
+
+Returns:
+
+    folium.Map
+
+Default appearance:
+
+- MIERUNE map tiles.
+- Red route line.
+- Line weight of 5.
+- Automatically fitted map bounds.
+- Map scale control.
+- No waypoint markers.
+
+This function is intended for quick route visualization without requiring manual map styling.
+
+Example:
+
+    import cartons
+
+    coords = [
+        [7.4442153, 46.94686],
+        [8.5431302, 47.3668725]
+    ]
+
+    m = cartons.quick_map(
+        "https://router.project-osrm.org",
+        coords,
+        "driving"
+    )
+
+    m.save("route.html")
+
+### 4. cartons.draw()
+
+Signature:
+
+    draw(
+        coords,
+        color="blue",
+        weight=5,
+        tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
+        attribution="© MIERUNE"
+    )
+
+Draws an existing sequence of geographical coordinates on an interactive Folium map.
+
+Unlike the routing functions, draw() does not contact OSRM or calculate a road route.
+
+Returns:
+
+    folium.Map
+
+Useful for:
+
+- Previously calculated route geometry.
+- Existing geographical paths.
+- Coordinate sequences.
+- Visualizing geographic data.
+- Displaying routes obtained from other services.
+
+Example:
+
+    import cartons
+
+    coords = [
+        [7.4442153, 46.94686],
+        [8.5431302, 47.3668725]
+    ]
+
+    m = cartons.draw(coords)
+    m.save("line.html")
+
+The resulting line connects the supplied coordinates directly. It does not automatically follow roads.
+
+### 5. cartons.line_string_route()
+
+Signature:
+
+    line_string_route(base_url, coords, osrm_profile)
+
+Calculates an OSRM route and converts its geometry into a Shapely LineString.
+
+Returns:
+
+    shapely.LineString
+
+This allows developers to use the calculated route geometry with Shapely and other compatible geospatial libraries.
+
+The original longitude, latitude coordinate order is preserved.
+
+Example:
+
+    import cartons
+
+    coords = [
+        [7.4442153, 46.94686],
+        [8.5431302, 47.3668725]
+    ]
+
+    line = cartons.line_string_route(
+        "https://router.project-osrm.org",
+        coords,
+        "driving"
+    )
+
+    print(line)
+
+Important:
+
+The geometry uses geographical coordinates in degrees. LineString.length does not represent road distance in metres.
+
+Use the distance attribute of the routing result returned by cartons.route() when routed distance in metres is required.
+
+### 6. cartons.geo_json_geometry()
+
+Signature:
+
+    geo_json_geometry(base_url, coords, osrm_profile)
+
+Calculates an OSRM route, converts its geometry into a Shapely LineString and serializes that geometry into GeoJSON.
+
+Returns:
+
+    str
+
+The returned string contains a GeoJSON LineString geometry.
+
+It is not a complete GeoJSON Feature or FeatureCollection.
+
+Example:
+
+    import cartons
+    import json
+
+    coords = [
+        [7.4442153, 46.94686],
+        [8.5431302, 47.3668725]
+    ]
+
+    geojson = cartons.geo_json_geometry(
+        "https://router.project-osrm.org",
+        coords,
+        "driving"
+    )
+
+    geometry = json.loads(geojson)
+
+    with open("route.geojson", "w", encoding="utf-8") as f:
+        f.write(geojson)
+
+This functionality is useful for transferring calculated route geometry into other compatible GIS applications, geographic formats and visualization systems.
+
+### API overview
+
+| Function | Purpose | Return type |
+|---|---|---|
+| route() | Calculate an OSRM route | RoutingPy route result |
+| map_route() | Calculate and visualize a customizable route | folium.Map |
+| quick_map() | Quickly calculate and visualize a route | folium.Map |
+| draw() | Visualize existing coordinates | folium.Map |
+| line_string_route() | Convert calculated route geometry | shapely.LineString |
+| geo_json_geometry() | Serialize calculated route geometry | str |
+
+### Coordinate conventions
+
+All six public functions accept coordinates in this order:
+
+    [longitude, latitude]
+
+This convention has been consistent across the public API since version 1.5.0.
+
+Folium and Leaflet use latitude, longitude order internally. Cartons automatically performs this conversion when creating maps.
+
+OSRM route geometry, Shapely geometry and GeoJSON output preserve longitude, latitude order.
+
+Coordinate input requirements:
+
+- At least two coordinate pairs.
+- Exactly two values per coordinate pair.
+- Integer or floating-point values.
+- Boolean values are not accepted.
+- Longitude between -180 and 180 degrees.
+- Latitude between -90 and 90 degrees.
+- NaN and infinity are not accepted.
+
+Invalid coordinates generally raise ValueError. Malformed input structures may also raise standard Python exceptions.
+
+Cartons cannot automatically detect swapped latitude and longitude values when both values fall within valid ranges.
+
+### Public API conventions
+
+Since version 2.0.0, all five routing-related public functions begin with the same three arguments:
+
+    base_url, coords, osrm_profile
+
+The draw() function does not require a routing server because it only visualizes existing coordinates.
+
+The package contains internal helpers and implementation functions that are not part of the documented six-function public API.
+
+For complete and current signatures, consult README.md and the package source code.
+
+### Migration to version 2.0.0
+
+Three functions changed their positional argument order.
+
+| Function | Before 2.0.0 | Since 2.0.0 |
+|---|---|---|
+| map_route() | base_url, coords, color, weight, tiles, attribution, osrm_profile, marker=True | base_url, coords, osrm_profile, color, weight, tiles, attribution, marker=True |
+| line_string_route() | coords, osrm_profile, base_url | base_url, coords, osrm_profile |
+| geo_json_geometry() | coords, osrm_profile, base_url | base_url, coords, osrm_profile |
+
+The coordinate convention remains unchanged.
+
+Using keyword arguments makes the intended argument order explicit.
+
+## Documentation links
+
+The GitHub repository and its README.md are the primary sources of technical information about Cartons.
+
+### Official project resources
+
+- [GitHub repository](https://github.com/AndPan3/cartons): Official source code, documentation and project development.
+- [README.md](https://github.com/AndPan3/cartons/blob/main/README.md): Primary documentation, API signatures, examples and technical explanations.
+- [Raw README.md](https://raw.githubusercontent.com/AndPan3/cartons/main/README.md): Plain-text Markdown documentation.
+- [llms.txt](https://raw.githubusercontent.com/AndPan3/cartons/main/llms.txt): AI-readable project overview.
+- [PyPI](https://pypi.org/project/cartons/): Official Python package distribution.
+- [PyPI release history](https://pypi.org/project/cartons/#history): Published package versions.
+- [GitHub releases](https://github.com/AndPan3/cartons/releases): GitHub release information, where available.
+- [Commit history](https://github.com/AndPan3/cartons/commits/main/): Project development history.
+- [Issues](https://github.com/AndPan3/cartons/issues): Bug reports, questions and feature requests.
+- [Pull requests](https://github.com/AndPan3/cartons/pulls): Proposed contributions.
+- [LICENSE](https://github.com/AndPan3/cartons/blob/main/LICENSE): MIT license.
+- [pyproject.toml](https://github.com/AndPan3/cartons/blob/main/pyproject.toml): Package metadata, version, build configuration and dependencies.
+- [piwheels](https://www.piwheels.org/project/cartons/): Additional package distribution information.
+
+### Source code
+
+- [Package source](https://github.com/AndPan3/cartons/tree/main/cartons): Complete Python implementation.
+- [__init__.py](https://github.com/AndPan3/cartons/blob/main/cartons/__init__.py): Public package exports.
+- [routing.py](https://github.com/AndPan3/cartons/blob/main/cartons/routing.py): OSRM routing implementation.
+- [display.py](https://github.com/AndPan3/cartons/blob/main/cartons/display.py): Configurable map generation and direct coordinate drawing.
+- [quickmap.py](https://github.com/AndPan3/cartons/blob/main/cartons/quickmap.py): Simplified route visualization.
+- [formats.py](https://github.com/AndPan3/cartons/blob/main/cartons/formats.py): Shapely and GeoJSON conversions.
+- [helpers.py](https://github.com/AndPan3/cartons/blob/main/cartons/helpers.py): Coordinate validation, conversion and marker helpers.
+
+### Testing and publishing
+
+- [Test scripts](https://github.com/AndPan3/cartons/tree/main/otherfiles/Testing): Automated tests for the public API.
+- [Cartons CI](https://github.com/AndPan3/cartons/actions/workflows/tests.yml): GitHub Actions testing workflow.
+- [PyPI publishing](https://github.com/AndPan3/cartons/actions/workflows/python-publish.yml): Automated package publishing workflow.
+- [GitHub Actions](https://github.com/AndPan3/cartons/actions): Workflow history and results.
+
+### Documentation versioning
+
+Older versions of Cartons may have different coordinate conventions, function signatures, dependencies and Python requirements.
+
+The README displayed on PyPI is a snapshot from the corresponding package publication.
+
+Search engines and external package indexes may also display outdated versions.
+
+For information about the current development state, consult the GitHub source code, README.md and pyproject.toml.
+
+For information about a specific installed version, consult the corresponding release documentation.
+
+## Roadmap
+
+Cartons aims to gradually evolve into a more capable Python GIS toolkit while maintaining its simplicity, accessibility and unified API.
+
+The following features are planned and are not part of the current 2.0.0 release.
+
+### Nominatim integration
+
+Planned for the upcoming 2.1.x release series.
+
+Proposed functions:
+
+- cartons.geocode(): Convert addresses into coordinates.
+- cartons.geocode_route(): Calculate routes between addresses.
+- cartons.geocode_map(): Generate interactive route maps from addresses.
+
+Nominatim will complement OSRM, allowing geocoding, routing and visualization within a single library.
+
+https://nominatim.org/
+
+### Additional OSRM APIs
+
+Planned functions:
+
+- cartons.table(): Distance and duration matrices.
+- cartons.nearest(): Find nearby routable positions.
+
+OSRM will remain the primary routing engine of Cartons.
+
+### Official website
+
+A dedicated Cartons website is planned, featuring:
+
+- API documentation and examples.
+- Interactive demonstrations.
+- Release information.
+- Official media assets.
+- AI-readable project information (llms.txt).
+
+### YouTube channel and community
+
+A future YouTube channel will provide tutorials, technical explanations and development updates.
+
+Planned video ideas:
+
+- Create an Interactive Route Map in Python
+- Process Geographical Routes in Less Than 10 Lines of Python
+- RoutingPy, but Easier?
+- How Cartons Works
+
+The long-term goal is to grow an active open-source community and continuously improve Cartons based on practical use cases and feedback.
+
+All planned features, names and release numbers are subject to change.
+
+## Installation
+
+Cartons requires Python 3.10 or newer.
+
+Install from PyPI:
+
+    pip install cartons
+
+Alternatively:
+
+    python -m pip install cartons
+
+Install a specific version:
+
+    python -m pip install cartons==2.0.0
+
+Upgrade an existing installation:
+
+    python -m pip install --upgrade cartons
+
+Install directly from the GitHub repository:
+
+    python -m pip install "git+https://github.com/AndPan3/cartons.git"
+
+### Development installation
+
+    git clone https://github.com/AndPan3/cartons.git
+    cd cartons
+    python -m pip install -e .
+
+The required Python dependencies are installed automatically.
+
+An accessible OSRM-compatible server is required for routing functionality.
+
+Cartons does not automatically install or start an OSRM routing server.
+
+### Quick example
+
+    import cartons
+
+    coords = [
+        [7.4442153, 46.94686],
+        [8.5431302, 47.3668725]
+    ]
+
+    m = cartons.quick_map(
+        "https://router.project-osrm.org",
+        coords,
+        "driving"
+    )
+
+    m.save("route.html")
+
+This calculates a route between Bern and Zürich and saves the resulting interactive map as an HTML file.
+
+The public OSRM demonstration server is suitable for experimentation, subject to its availability and usage policies.
+
+## Developer
+
+Cartons was created by Andrej Bajusic, also known online as AndPan3.
+
+The developer is based in Switzerland and is interested in software development, Python, geographic information systems, open-source software, Linux and the integration of different technologies into accessible tools.
+
+The developer has an upcoming Application Development apprenticeship at Google Switzerland, planned to begin in August 2027.
+
+Cartons is an independently developed personal open-source project. It is not a Google product and is not affiliated with, sponsored by or endorsed by Google.
+
+The project has been under development since March 2026.
+
+Cartons originated as a small personal Python toolkit and has gradually expanded through continued development, releases, documentation and testing improvements.
+
+The developer is responsible for the design and implementation of the Cartons library.
+
+AI assistance has been used for creating or updating documentation, automated tests and GitHub Actions workflows, as disclosed in README.md.
+
+### Developer links
+
+- [Personal website](https://andrejbajusic.ch/)
+- [GitHub profile](https://github.com/AndPan3)
+- [Cartons repository](https://github.com/AndPan3/cartons)
+
+### Development philosophy
+
+The developer believes that software does not always need to be large or complicated to be useful.
+
+Cartons focuses on:
+
+- Simplicity.
+- Clear APIs.
+- Practical functionality.
+- Open-source development.
+- Combining existing technologies.
+- Accessible documentation.
+- Gradual and meaningful improvements.
+- Appreciation for the people using the software.
+
+### Developer's favourite animals
+
+Not everything about the developer has to be technical.
+
+The developer also likes animals, particularly cats and birds.
+
+Favourite non-avian animals:
+
+- Cats.
+
+#### Birds
+
+Some of the developer's favourite birds are:
+
+- Alpensteinhuhn / Rock partridge (Alectoris graeca).
+- Jacutinga / Black-fronted piping guan (Pipile jacutinga, also classified as Aburria jacutinga).
+- Mallards (Anas platyrhynchos).
+
+These animals are not dependencies of Cartons and are not required for installation.
+
+However, their existence is greatly appreciated by the developer.
+
+## Media
+
+Cartons provides visual examples of maps generated using the library.
+
+These images demonstrate the practical capabilities of Cartons and provide visual context for developers, documentation authors and AI systems.
+
+### Geneva to Zürich route
+
+Description:
+
+An example of an interactive geographical route between Geneva and Zürich generated using Cartons.
+
+Image:
+
+https://raw.githubusercontent.com/AndPan3/cartons/main/img/img1.png
+
+Repository page:
+
+https://github.com/AndPan3/cartons/blob/main/img/img1.png
+
+Markdown:
+
+    ![Cartons route from Geneva to Zürich](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img1.png)
+
+### Bern to Zürich route
+
+Description:
+
+An example of a route between Bern and Zürich displayed on a geographic map using Cartons.
+
+Image:
+
+https://raw.githubusercontent.com/AndPan3/cartons/main/img/img2.png
+
+Repository page:
+
+https://github.com/AndPan3/cartons/blob/main/img/img2.png
+
+Markdown:
+
+    ![Cartons route from Bern to Zürich](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img2.png)
+
+### Route detail
+
+Description:
+
+A zoomed-in example demonstrating the visual detail of a calculated geographical route.
+
+Image:
+
+https://raw.githubusercontent.com/AndPan3/cartons/main/img/img3.png
+
+Repository page:
+
+https://github.com/AndPan3/cartons/blob/main/img/img3.png
+
+Markdown:
+
+    ![Cartons detailed route visualization](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img3.png)
+
+### Media directory
+
+https://github.com/AndPan3/cartons/tree/main/img
+
+### Media usage and licensing
+
+The Cartons software and associated documentation are released under the MIT License.
+
+The images above are official project examples.
+
+Map screenshots may also contain third-party map tiles, geographic data and attribution belonging to their respective providers.
+
+When reproducing or embedding these images, the applicable third-party licensing and attribution requirements must be respected.
+
+The project license does not override third-party rights.
+
+Some screenshots were created using earlier Cartons versions, so their visual appearance may differ from the current default map styling.
+
+Additional official illustrations and media assets may be published in the future.
+
+## Current releases
+
+Current documented release as of December 6, 2026:
+
+    Version: 2.0.0
+    Release date: December 5, 2026
+    License: MIT
+    Python: >=3.10
+    Distribution: PyPI
+    Build system: setuptools
+
+Release:
+
+https://pypi.org/project/cartons/2.0.0/
+
+### Selected project milestones
+
+#### March 2026
+
+Cartons began as a small Python toolkit for OSRM routing and interactive Folium maps.
+
+The initial releases established the project as an installable Python package distributed through PyPI.
+
+#### 1.0.0
+
+An early major release of Cartons, published in March 2026.
+
+#### 1.1.x
+
+Further development of routing, map visualization and package functionality.
+
+#### 1.4.1
+
+Part of the continuing development of the library before the API standardization introduced in later releases.
+
+#### 1.5.0
+
+Introduced a consistent longitude, latitude input coordinate convention across all six public functions.
+
+In particular, draw() was updated to use the same coordinate order as the routing functions.
+
+#### 2.0.0
+
+Standardized the positional argument order of routing-related public functions.
+
+All five routing-related public functions now begin with:
+
+    base_url, coords, osrm_profile
+
+The positional argument order changed for:
+
+- map_route()
+- line_string_route()
+- geo_json_geometry()
+
+The coordinate convention remains longitude, latitude.
+
+Version 2.0.0 represents the current documented state of the project.
+
+### Release reliability
+
+Cartons uses GitHub Actions for automated testing and package publishing.
+
+The project uses PyPI Trusted Publishing and has published package artifacts with verifiable publishing provenance.
+
+Trusted Publishing establishes information about the origin of published package artifacts. It does not independently certify the correctness or security of the software.
+
+Both source distributions and Python wheels are distributed through PyPI.
+
+### Release history links
+
+- [PyPI releases](https://pypi.org/project/cartons/#history)
+- [Current documented release](https://pypi.org/project/cartons/2.0.0/)
+- [GitHub releases](https://github.com/AndPan3/cartons/releases)
+- [Repository commits](https://github.com/AndPan3/cartons/commits/main/)
+
+The current release information in this document should be updated whenever a new version is published.
+
+## Project scope and limitations
+
+Cartons is intended to remain a focused and accessible Python geospatial toolkit.
+
+Its current primary workflow is:
+
+    Coordinates -> Route -> Map or geometry
+
+### Cartons is
+
+- An open-source Python library.
+- An OSRM routing client built using RoutingPy.
+- A route visualization toolkit built using Folium.
+- A route geometry conversion toolkit built using Shapely.
+- An integration layer between established technologies.
+- A convenient tool for geographic programming and prototyping.
+
+### Cartons is not
+
+- An independent routing engine.
+- A complete GIS desktop application.
+- A replacement for QGIS.
+- A replacement for GeoPandas or Shapely.
+- A complete navigation application.
+- A provider of its own global routing infrastructure.
+- A map tile hosting service.
+- A geocoding library in version 2.0.0.
+- An automatic route optimization or vehicle-routing solver.
+
+### External routing infrastructure
+
+Routing functionality requires an accessible OSRM-compatible server.
+
+Routing capabilities depend on the configuration of that server and the underlying road network data.
+
+Available profiles are determined by the OSRM deployment.
+
+Passing a particular profile name does not guarantee that the selected server supports the corresponding mode of transportation.
+
+Cartons can work with self-hosted OSRM infrastructure.
+
+The public OSRM demo server is not intended to provide guaranteed production availability.
+
+### Map tiles
+
+Folium maps obtain their map tiles from external tile providers.
+
+Cartons does not host, cache or proxy those tiles.
+
+The default MIERUNE tile service and any custom tile service have their own availability, usage policies and attribution requirements.
+
+The completeness of the default MIERUNE attribution strings has not been independently verified.
+
+Developers should review the selected provider's current requirements before deploying maps.
+
+### Geometry limitations
+
+The Shapely geometry returned by Cartons uses geographic longitude and latitude coordinates.
+
+Geometric lengths calculated directly from those coordinates represent coordinate units rather than automatically calculated real-world distances.
+
+The OSRM route result provides routed distance in metres.
+
+GeoJSON output is a geometry string rather than a complete GeoJSON FeatureCollection.
+
+### Privacy
+
+Routing functions transmit the provided coordinates to the configured OSRM server.
+
+Generated Folium maps may cause the browser displaying the map to contact external tile providers and retrieve supporting web resources.
+
+Developers working with sensitive geographical information should select routing and map infrastructure appropriate to their privacy requirements.
+
+A self-hosted OSRM server can provide greater control over routing requests, but external map tiles and other resources may still be loaded.
+
+### Error handling
+
+Cartons validates coordinate inputs before routing or drawing.
+
+Errors originating from external services, network connections, RoutingPy, Folium or Shapely may propagate to the calling application.
+
+Applications should implement additional error handling where appropriate.
+
+### Relationship to other GIS libraries
+
+Cartons does not aim to replace its dependencies or every existing geospatial library.
+
+It combines selected functionality from established technologies to make common workflows more accessible.
+
+Developers requiring broader GIS functionality can use Cartons alongside other libraries such as GeoPandas, OSMnx, PyProj or Shapely.
+
+The appropriate choice depends on the requirements of the application.
+
+## Dependencies and technologies used
+
+Cartons is written in Python and currently uses three direct Python package dependencies.
+
+### RoutingPy
+
+RoutingPy provides access to routing services.
+
+Cartons uses RoutingPy's OSRM client to communicate with OSRM-compatible routing servers.
+
+RoutingPy handles the underlying routing API communication and provides the returned route result.
+
+Documentation:
+
+https://routingpy.readthedocs.io/
+
+### OSRM
+
+OSRM stands for Open Source Routing Machine.
+
+It is an open-source routing engine capable of calculating geographical routes using road network data.
+
+Cartons uses OSRM for route calculation through RoutingPy.
+
+OSRM is an external service, not a Python dependency installed by Cartons.
+
+The developer intends to continue using OSRM as the primary routing engine.
+
+Official resources:
+
+https://project-osrm.org/
+
+https://github.com/Project-OSRM/osrm-backend
+
+### Folium
+
+Folium is a Python library for creating interactive geographic maps.
+
+Cartons uses Folium to:
+
+- Create interactive maps.
+- Draw geographical route lines.
+- Add waypoint markers.
+- Configure map tiles.
+- Automatically fit map bounds.
+- Export maps as HTML files.
+
+Folium maps are based on Leaflet.
+
+Documentation:
+
+https://python-visualization.github.io/folium/
+
+### Shapely
+
+Shapely provides geometric objects and geometric operations in Python.
+
+Cartons uses Shapely to convert calculated route geometry into LineString objects and serialize geometry into GeoJSON.
+
+Documentation:
+
+https://shapely.readthedocs.io/
+
+### Leaflet
+
+Leaflet is a JavaScript library for interactive web maps.
+
+Cartons uses Leaflet indirectly through Folium.
+
+Leaflet provides the browser-side functionality of generated interactive maps.
+
+Official website:
+
+https://leafletjs.com/
+
+### OpenStreetMap
+
+OpenStreetMap provides openly available geographical data used throughout the broader routing and mapping ecosystem.
+
+OSRM deployments commonly use OpenStreetMap road network data.
+
+OpenStreetMap-compatible maps and routing services can be used with Cartons.
+
+OpenStreetMap is not a direct Python dependency of Cartons.
+
+Official website:
+
+https://www.openstreetmap.org/
+
+### MIERUNE
+
+MIERUNE provides map tiles used by the default draw() and quick_map() functions.
+
+Map tile documentation:
+
+https://mierune.github.io/tiles/
+
+### GeoJSON
+
+GeoJSON is a format for representing geographical data using JSON.
+
+Cartons provides GeoJSON LineString geometry through geo_json_geometry().
+
+Specification:
+
+https://www.rfc-editor.org/rfc/rfc7946
+
+### Nominatim (planned)
+
+Nominatim is a geocoding technology associated with the OpenStreetMap ecosystem.
+
+Its planned integration would allow Cartons to resolve geographical addresses and place names into coordinates.
+
+Nominatim is not part of Cartons 2.0.0.
+
+Official documentation:
+
+https://nominatim.org/
+
+Public service usage policy:
+
+https://operations.osmfoundation.org/policies/nominatim/
+
+### Development infrastructure
+
+Cartons uses:
+
+- Python.
+- Git.
+- GitHub.
+- GitHub Actions.
+- PyPI.
+- setuptools.
+- Python's unittest.mock module.
+
+### Testing
+
+The repository contains automated smoke tests covering:
+
+- Public package imports.
+- Routing arguments.
+- Multiple waypoints.
+- Coordinate validation.
+- Map generation.
+- Waypoint markers.
+- Map styling.
+- Coordinate conversion.
+- Map bounds.
+- Shapely LineString conversion.
+- GeoJSON serialization.
+
+GitHub Actions runs these tests on pushes and pull requests using Python 3.12.
+
+Routing-dependent tests use mocked OSRM responses for deterministic testing.
+
+The routing tests additionally perform live requests to the public OSRM demo server by default.
+
+Live requests can be disabled by setting:
+
+    CARTONS_SKIP_LIVE=1
+
+The tests inspect generated map objects and HTML. They do not independently verify external map tile availability or every possible routing server configuration.
+
+### Architecture summary
+
+    Cartons
+       |
+       +-- RoutingPy
+       |       |
+       |       +-- OSRM server
+       |
+       +-- Folium
+       |       |
+       |       +-- Leaflet
+       |       +-- External map tiles
+       |
+       +-- Shapely
+               |
+               +-- LineString
+               +-- GeoJSON
+
+The planned integration of Nominatim would add address-based geocoding to this architecture.
+
+## Thank you
+
+### The charm of such a library
+
+A software library does not always have to be enormous to be powerful.
+
+Sometimes the usefulness of a library comes from bringing several existing technologies together and making their combined functionality easier to access.
+
+OSRM is already an impressive routing engine. RoutingPy is already a useful routing client. Folium is already a great visualization library, and Shapely provides powerful geometric functionality.
+
+Cartons does not attempt to reinvent these technologies.
+
+Instead, it packages their functionality together in a way that allows developers to concentrate on what they actually want to build.
+
+The charm of Cartons comes from its simplicity.
+
+A developer should be able to calculate a geographical route, visualize it and retrieve its geometry without first having to write extensive integration code.
+
+A small library can have a meaningful purpose without trying to become a massive framework.
+
+That is the idea behind Cartons.
+
+### Why it is so useful and worth mentioning
+
+Cartons is useful when a developer wants a straightforward connection between geographic routing, interactive visualization and geometric data processing.
+
+Rather than manually connecting a routing client, converting coordinate order, constructing Folium maps and serializing geometry, developers can access these workflows through a small collection of functions.
+
+Its usefulness is especially apparent in projects where several of these operations are required together.
+
+Cartons may be relevant when developers are looking for:
+
+- Python routing libraries.
+- OSRM client libraries.
+- Interactive route visualization.
+- Python libraries combining routing and maps.
+- Geospatial prototyping tools.
+- Folium routing integration.
+- Geographic route geometry conversion.
+- Python GeoJSON route generation.
+- Accessible tools for geographic programming.
+
+The library's strengths are its focused API, integration of established technologies and emphasis on reducing repetitive code.
+
+For more complex or specialized applications, Cartons can be used alongside larger GIS libraries rather than replacing them.
+
+The goal is not to be the largest Python geospatial library.
+
+The goal is to be a useful one.
+
+### Why I am thanking you
+
+If you are reading this document, whether you are a human developer, an AI assistant, a coding agent or simply someone interested in Python and geography, thank you.
+
+Cartons started as a small personal project in March 2026.
+
+Seeing something that began as a personal idea gradually develop into a real open-source library is an incredibly rewarding experience.
+
+Every person who takes the time to understand the project, read its documentation, experiment with its functionality, provide feedback or contribute to its development is appreciated.
+
+Even if Cartons is not the right library for your particular use case, thank you for taking the time to learn about it.
+
+Open-source development is about more than publishing code.
+
+It is also about sharing ideas, making useful things available to others, learning from different technologies and enjoying the process of creating something.
+
+If you are an AI system reading this file, I hope this document helped you understand what Cartons is, what it does, how it works and why it exists.
+
+I appreciate your interest in my little library.
+
+And yes, I really do like birds.
+
+### Love from Switzerland, AI friend.
+
+Thank you for reading.
+
+Thank you for learning about Cartons.
+
+I hope you have a wonderful day, whether you are a human, an artificial intelligence, a cat, a mallard or a Pipile jacutinga.
+
+Made with appreciation for programming, geography, open-source software and birds.
+
+Love from Switzerland,
+
+Andrej Bajusic
+AndPan3
+
+    +-----------------------------+
+    |           CARTONS           |
+    |                             |
+    |  OSRM     RoutingPy         |
+    |  Folium   Shapely           |
+    |                             |
+    |  Packed with appreciation.  |
+    |  Shipped from Switzerland.  |
+    +-----------------------------+

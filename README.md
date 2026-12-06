@@ -1,5 +1,7 @@
 # Cartons
 
+[AI-readable project overview](./llms.txt)
+
 [![PyPI version](https://img.shields.io/pypi/v/cartons?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/cartons/)
 [![Python versions](https://img.shields.io/pypi/pyversions/cartons?logo=python&logoColor=white)](https://pypi.org/project/cartons/)
 [![License](https://img.shields.io/github/license/AndPan3/cartons)](LICENSE)
@@ -624,3 +626,12 @@ Cartons is released under the MIT License. See `LICENSE`.
 The documentation, test scripts and GitHub Actions CI workflow were created or updated with AI assistance.
 
 The Cartons package source code was written by the maintainer.
+
+## AI-readable project overview
+
+For a comprehensive overview of Cartons, including its
+APIs, architecture, release history, roadmap, media
+and developer information, see [llms.txt](./llms.txt).
+
+Raw text:
+https://raw.githubusercontent.com/AndPan3/cartons/main/llms.txt
