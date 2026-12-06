@@ -26,6 +26,8 @@ coordinates
     └── geo_json_geometry() ──> GeoJSON geometry
 ```
 
+**Current release:** [2.0.0](https://pypi.org/project/cartons/2.0.0/) (December 5, 2026). This README documents the 2.0.0 API. The README displayed on PyPI is a snapshot taken when the package was published; use the [GitHub README](https://github.com/AndPan3/cartons/blob/main/README.md) for documentation corrections.
+
 ## Preview
 
 Existing route previews; map styles may differ from the current defaults.
@@ -72,8 +74,8 @@ result = cartons.route(
     "driving",
 )
 
-print(result.distance)
-print(result.duration)
+print(result.distance)  # metres
+print(result.duration)  # seconds
 ```
 
 All Cartons coordinates are supplied as:
@@ -227,7 +229,15 @@ coords = [
 
 > **Upgrading to 1.5.0:** Older versions of `draw()` accepted `[latitude, longitude]`. Reverse those input pairs when upgrading. The routing functions retain their existing coordinate order.
 >
-> **Upgrading to 2.0.0:** Coordinate pairs remain `[longitude, latitude]`. The positional argument order changed for `map_route()`, `line_string_route()` and `geo_json_geometry()`. See their signatures below.
+> **Upgrading to 2.0.0:** Coordinate pairs remain `[longitude, latitude]`. The positional argument order changed for `map_route()`, `line_string_route()` and `geo_json_geometry()`. All five routing functions now start with `base_url, coords, osrm_profile`.
+
+| Function | Before 2.0.0 | Since 2.0.0 |
+|---|---|---|
+| `map_route()` | `base_url, coords, color, weight, tiles, attribution, osrm_profile, marker=True` | `base_url, coords, osrm_profile, color, weight, tiles, attribution, marker=True` |
+| `line_string_route()` | `coords, osrm_profile, base_url` | `base_url, coords, osrm_profile` |
+| `geo_json_geometry()` | `coords, osrm_profile, base_url` | `base_url, coords, osrm_profile` |
+
+Using keyword arguments for `base_url`, `coords` and `osrm_profile` makes the argument order explicit.
 
 ## Public API
 
@@ -279,9 +289,9 @@ Cartons requests the full route overview from RoutingPy/OSRM.
 The returned RoutingPy object can provide data such as:
 
 ```python
-result.geometry
-result.distance
-result.duration
+result.geometry  # route coordinates in [longitude, latitude] order
+result.distance  # metres
+result.duration  # seconds
 ```
 
 The geometry uses `[longitude, latitude]` order.
@@ -442,7 +452,7 @@ https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp
 
 `map_route()` requires a tile provider or tile URL and attribution. `draw()` also accepts custom tiles and attribution. For example, `tiles="OpenStreetMap"` with `attribution="© OpenStreetMap contributors"`.
 
-Check the current [MIERUNE tile documentation](https://mierune.github.io/tiles/) and any underlying data attribution requirements before deploying a map. The default attribution strings in version 1.5.0 have not been independently verified for completeness.
+Check the current [MIERUNE tile documentation](https://mierune.github.io/tiles/) and any underlying data attribution requirements before deploying a map. The built-in attribution strings (`© MIERUNE` in `draw()` and `Copyright: © MIERUNE` in `quick_map()`) have not been independently verified for completeness.
 
 When choosing custom tiles, make sure you follow the provider's usage and attribution requirements.
 
@@ -506,7 +516,7 @@ Cartons uses automated tests with GitHub Actions. The test scripts are located i
 On pushes and pull requests, CI:
 
 1. checks out the repository
-2. sets up Python
+2. sets up Python 3.12
 3. installs Cartons directly from the checked-out commit
 4. verifies the public imports
 5. runs routing tests
@@ -573,7 +583,7 @@ Cartons builds on:
 - [Folium](https://python-visualization.github.io/folium/) for interactive maps
 - [Shapely](https://shapely.readthedocs.io/) for geometry and GeoJSON conversion
 
-These dependencies are installed automatically with Cartons.
+These dependencies are installed automatically with Cartons. OSRM itself is an external routing engine, not an installed Python dependency.
 
 ## Scope
 
@@ -600,6 +610,10 @@ Choose routing and tile services appropriate for the sensitivity of your data.
 Issues and pull requests are welcome.
 
 When changing public functionality, run the smoke-test scripts before submitting the change. GitHub Actions will also run them automatically after the change is pushed.
+
+## Releases
+
+Cartons is distributed through [PyPI](https://pypi.org/project/cartons/). Version 2.0.0 was published using GitHub Actions and PyPI Trusted Publishing, with verifiable publishing provenance for both the source distribution and wheel. See the [release files and provenance](https://pypi.org/project/cartons/2.0.0/#files).
 
 ## License
 
