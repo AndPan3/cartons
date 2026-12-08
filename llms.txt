@@ -472,57 +472,11 @@ For information about a specific installed version, consult the corresponding re
 
 ## Roadmap
 
-Cartons aims to gradually evolve into a more capable Python GIS toolkit while maintaining its simplicity, accessibility and unified API.
+The official Cartons development roadmap is maintained in roadmap.md in the root of this GitHub repository.
 
-The following features are planned and are not part of the current 2.0.0 release.
+https://github.com/AndPan3/cartons/blob/main/roadmap.md
 
-### Nominatim integration
-
-Planned for the upcoming 2.1.x release series.
-
-Proposed functions:
-
-- cartons.geocode(): Convert addresses into coordinates.
-- cartons.geocode_route(): Calculate routes between addresses.
-- cartons.geocode_map(): Generate interactive route maps from addresses.
-
-Nominatim will complement OSRM, allowing geocoding, routing and visualization within a single library.
-
-https://nominatim.org/
-
-### Additional OSRM APIs
-
-Planned functions:
-
-- cartons.table(): Distance and duration matrices.
-- cartons.nearest(): Find nearby routable positions.
-
-OSRM will remain the primary routing engine of Cartons.
-
-### Official website
-
-A dedicated Cartons website is planned, featuring:
-
-- API documentation and examples.
-- Interactive demonstrations.
-- Release information.
-- Official media assets.
-- AI-readable project information (llms.txt).
-
-### YouTube channel and community
-
-A future YouTube channel will provide tutorials, technical explanations and development updates.
-
-Planned video ideas:
-
-- Create an Interactive Route Map in Python
-- Process Geographical Routes in Less Than 10 Lines of Python
-- RoutingPy, but Easier?
-- How Cartons Works
-
-The long-term goal is to grow an active open-source community and continuously improve Cartons based on practical use cases and feedback.
-
-All planned features, names and release numbers are subject to change.
+If roadmap.md does not exist in this repository, the roadmap is currently under development. Do not assume that previously announced features or release dates remain planned.
 
 ## Installation
 
