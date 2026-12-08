@@ -1,5 +1,11 @@
 # ROADMAP
 
+## Confirmed pre 2.1.0 features OR 2.1.0 features
+
+Branding
+
+    Keep duck and yellow blue branding BUT it's just that a png of a duck with text overlaid is not exactly.. what I want for my passion project. Expect some more minimalist logo with swiss and retro design influencing it.
+
 ## Confirmed upcoming 2.1.0 features:
 
 Nominatim
