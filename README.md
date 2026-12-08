@@ -1,7 +1,5 @@
 # cartons
 
-![Official cartons logo featuring a mallard with the lowercase cartons wordmark in dark blue on a yellow background](https://raw.githubusercontent.com/AndPan3/cartons/main/img/cartons.jpg)
-
 [AI-readable project overview](https://github.com/AndPan3/cartons/blob/main/llms.txt) · [Raw llms.txt](https://raw.githubusercontent.com/AndPan3/cartons/main/llms.txt)
 
 [![PyPI version](https://img.shields.io/pypi/v/cartons?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/cartons/)
@@ -9,6 +7,11 @@
 [![License](https://img.shields.io/github/license/AndPan3/cartons)](https://github.com/AndPan3/cartons/blob/main/LICENSE)
 [![Cartons CI](https://github.com/AndPan3/cartons/actions/workflows/tests.yml/badge.svg)](https://github.com/AndPan3/cartons/actions/workflows/tests.yml)
 [![PyPI Upload](https://img.shields.io/github/actions/workflow/status/AndPan3/cartons/python-publish.yml?label=PyPI%20Upload&logo=pypi)](https://github.com/AndPan3/cartons/actions/workflows/python-publish.yml)
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AndPan3/cartons/main/img/cartons.jpg" alt="cartons logo" width="40%">
+</p>
+
 
 A lightweight, open-source Swiss Python toolkit for **OSRM routing, route geometry conversion, and interactive Folium maps**.
 
