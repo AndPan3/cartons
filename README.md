@@ -1,16 +1,18 @@
-# Cartons
+# cartons
 
-[AI-readable project overview](./llms.txt)
+![Official cartons logo featuring a mallard with the lowercase cartons wordmark in dark blue on a yellow background](https://raw.githubusercontent.com/AndPan3/cartons/main/img/cartons.jpg)
+
+[AI-readable project overview](https://github.com/AndPan3/cartons/blob/main/llms.txt) · [Raw llms.txt](https://raw.githubusercontent.com/AndPan3/cartons/main/llms.txt)
 
 [![PyPI version](https://img.shields.io/pypi/v/cartons?label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/cartons/)
 [![Python versions](https://img.shields.io/pypi/pyversions/cartons?logo=python&logoColor=white)](https://pypi.org/project/cartons/)
-[![License](https://img.shields.io/github/license/AndPan3/cartons)](LICENSE)
+[![License](https://img.shields.io/github/license/AndPan3/cartons)](https://github.com/AndPan3/cartons/blob/main/LICENSE)
 [![Cartons CI](https://github.com/AndPan3/cartons/actions/workflows/tests.yml/badge.svg)](https://github.com/AndPan3/cartons/actions/workflows/tests.yml)
 [![PyPI Upload](https://img.shields.io/github/actions/workflow/status/AndPan3/cartons/python-publish.yml?label=PyPI%20Upload&logo=pypi)](https://github.com/AndPan3/cartons/actions/workflows/python-publish.yml)
 
-A lightweight Python toolkit for **OSRM routing, route geometry conversion, and interactive Folium maps**.
+A lightweight, open-source Swiss Python toolkit for **OSRM routing, route geometry conversion, and interactive Folium maps**.
 
-Cartons provides a small API for going from coordinates to routes, maps, Shapely geometry, and GeoJSON without having to wire together OSRM, RoutingPy, Folium, and Shapely yourself.
+cartons provides a small API for going from coordinates to routes, maps, Shapely geometry, and GeoJSON without having to wire together OSRM, routingpy, Folium, and Shapely yourself.
 
 ```text
 coordinates
@@ -25,10 +27,10 @@ coordinates
     │
     ├── line_string_route() ──> Shapely LineString
     │
-    └── geo_json_geometry() ──> GeoJSON geometry
+    └── geo_json_geometry() ──> GeoJSON geometry string
 ```
 
-**Current release:** [2.0.0](https://pypi.org/project/cartons/2.0.0/) (December 5, 2026). This README documents the 2.0.0 API. The README displayed on PyPI is a snapshot taken when the package was published; use the [GitHub README](https://github.com/AndPan3/cartons/blob/main/README.md) for documentation corrections.
+**Documented release:** 2.0.2 (December 8, 2026). This README documents the 2.0.2 API. See [PyPI](https://pypi.org/project/cartons/) for the latest published release. The README displayed on PyPI is a snapshot taken when the package was published; use the [GitHub README](https://github.com/AndPan3/cartons/blob/main/README.md) for documentation corrections.
 
 ## Preview
 
@@ -36,19 +38,19 @@ Existing route previews; map styles may differ from the current defaults.
 
 ### Geneva → Zürich
 
-![Geneva to Zürich route](img/img1.png)
+![Geneva to Zürich route](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img1.png)
 
 ### Bern → Zürich
 
-![Bern to Zürich route](img/img2.png)
+![Bern to Zürich route](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img2.png)
 
 ### Route detail
 
-![Zoomed route detail](img/img3.png)
+![Zoomed route detail in Luzern](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img3.png)
 
 ## Installation
 
-Cartons requires **Python 3.10 or newer**.
+cartons requires **Python 3.10 or newer**.
 
 ```bash
 python -m pip install cartons
@@ -80,13 +82,13 @@ print(result.distance)  # metres
 print(result.duration)  # seconds
 ```
 
-All Cartons coordinates are supplied as:
+All cartons coordinates are supplied as:
 
 ```text
 [longitude, latitude]
 ```
 
-Cartons requires at least two coordinate pairs.
+cartons requires at least two coordinate pairs. See [Coordinate order](#coordinate-order) and [Errors](#errors) for details.
 
 ## Quick map
 
@@ -181,7 +183,20 @@ m = cartons.draw(
 
 ## Coordinate order
 
-Since version 1.5.0, all six public Cartons functions use the same coordinate convention.
+Since version 1.5.0, all six public cartons functions use the same coordinate convention.
+
+### Coordinate types
+
+The following aliases are defined in [`cartons/helpers.py`](https://github.com/AndPan3/cartons/blob/main/cartons/helpers.py):
+
+```python
+from collections.abc import Sequence
+
+Coordinate = Sequence[float]
+Coordinates = Sequence[Coordinate]
+```
+
+Each pair must contain exactly two numeric values in longitude/latitude order. Lists and tuples are supported. The runtime validator accepts integers and floats, excluding booleans.
 
 ### Routing
 
@@ -191,15 +206,7 @@ Functions that send coordinates to OSRM use:
 [longitude, latitude]
 ```
 
-This applies to:
-
-```python
-cartons.route()
-cartons.map_route()
-cartons.quick_map()
-cartons.line_string_route()
-cartons.geo_json_geometry()
-```
+This applies to `route()`, `map_route()`, `quick_map()`, `line_string_route()` and `geo_json_geometry()`.
 
 Example:
 
@@ -243,11 +250,11 @@ Using keyword arguments for `base_url`, `coords` and `osrm_profile` makes the ar
 
 ## Public API
 
-Cartons currently exposes six functions from the package root:
+cartons currently exposes six functions from the package root:
 
 | Function | Purpose | Returns |
 |---|---|---|
-| `route()` | Calculate an OSRM route | RoutingPy route result |
+| `route()` | Calculate an OSRM route | routingpy route result |
 | `map_route()` | Calculate and draw a configurable route | `folium.Map` |
 | `quick_map()` | Calculate and quickly draw a route | `folium.Map` |
 | `draw()` | Draw existing coordinates without routing | `folium.Map` |
@@ -286,9 +293,9 @@ result = cartons.route(
 )
 ```
 
-Cartons requests the full route overview from RoutingPy/OSRM.
+cartons requests the full route overview from routingpy/OSRM.
 
-The returned RoutingPy object can provide data such as:
+The returned routingpy object can provide data such as:
 
 ```python
 result.geometry  # route coordinates in [longitude, latitude] order
@@ -376,7 +383,7 @@ draw(
 
 Draws an existing path without contacting OSRM.
 
-`coords` must be in `[longitude, latitude]` order. Cartons handles the conversion to Folium internally.
+`coords` must be in `[longitude, latitude]` order. cartons handles the conversion to Folium internally.
 
 Returns a `folium.Map`.
 
@@ -403,7 +410,7 @@ print(line)
 
 The coordinates remain geographic longitude/latitude coordinates.
 
-> `LineString.length` therefore represents coordinate degrees, not road distance in metres or kilometres. Use the routing result's distance when you need routed distance.
+> `LineString.length` is a planar length in coordinate units (degrees), not road distance in metres or kilometres. Use the routing result's distance when you need routed distance.
 
 ## `geo_json_geometry()`
 
@@ -430,7 +437,7 @@ The return value is a **GeoJSON geometry string**, not a complete GeoJSON `Featu
 
 ## OSRM servers
 
-Cartons is a client library. It does **not** contain its own routing engine.
+cartons is a client library. It does **not** contain its own routing engine.
 
 You provide an OSRM-compatible server:
 
@@ -454,11 +461,15 @@ https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp
 
 `map_route()` requires a tile provider or tile URL and attribution. `draw()` also accepts custom tiles and attribution. For example, `tiles="OpenStreetMap"` with `attribution="© OpenStreetMap contributors"`.
 
-Check the current [MIERUNE tile documentation](https://mierune.github.io/tiles/) and any underlying data attribution requirements before deploying a map. The built-in attribution strings (`© MIERUNE` in `draw()` and `Copyright: © MIERUNE` in `quick_map()`) have not been independently verified for completeness.
+Check the current [MIERUNE tile documentation](https://mierune.github.io/tiles/) and any underlying data attribution requirements before deploying a map. The provider documentation displays credits to MIERUNE, OpenMapTiles and OpenStreetMap contributors. The built-in attribution strings (`© MIERUNE` in `draw()` and `Copyright: © MIERUNE` in `quick_map()`) do not include all of those credits. Review the provider requirements before publishing maps. Use custom tiles and attribution with `draw()` or `map_route()` when needed.
 
 When choosing custom tiles, make sure you follow the provider's usage and attribution requirements.
 
-Cartons does not host or proxy map tiles.
+cartons does not host or proxy map tiles.
+
+### Offline use
+
+Routing can work without an internet connection if a reachable local OSRM server is available. `draw()` requires no routing server. To display maps completely offline, ensure the map tiles and any JavaScript, CSS or other assets required by the generated Folium HTML are available locally.
 
 ## Geometry
 
@@ -470,7 +481,7 @@ OSRM route geometry is represented as:
 
 `line_string_route()` preserves that order when constructing the Shapely geometry, and `geo_json_geometry()` preserves it when serializing to GeoJSON.
 
-For Folium maps, Cartons internally converts route geometry or original input coordinates to:
+For Folium maps, cartons internally converts route geometry or original input coordinates to:
 
 ```text
 [latitude, longitude]
@@ -491,7 +502,7 @@ Input requirements:
 - Latitude must be between −90 and 90 degrees, inclusive.
 - `NaN` and infinity are not accepted.
 
-Invalid numeric types, values and insufficient coordinate counts raise `ValueError`. Malformed pairs may raise standard Python unpacking errors. Cartons does not automatically detect swapped coordinates if both values are in range.
+Invalid numeric types, values and insufficient coordinate counts raise `ValueError`. Malformed pairs may raise standard Python unpacking errors. cartons does not automatically detect swapped coordinates if both values are in range.
 
 For example:
 
@@ -509,17 +520,17 @@ raises:
 ValueError: At least 2 coordinates are required.
 ```
 
-Errors from RoutingPy, OSRM, Folium, Shapely, the network, or an invalid server configuration are otherwise allowed to propagate to the caller.
+Errors from routingpy, OSRM, Folium, Shapely, the network, or an invalid server configuration are otherwise allowed to propagate to the caller.
 
 ## Testing
 
-Cartons uses automated tests with GitHub Actions. The test scripts are located in `otherfiles/Testing/`.
+cartons uses automated tests with GitHub Actions. The test scripts are located in `otherfiles/Testing/`.
 
 On pushes and pull requests, CI:
 
 1. checks out the repository
 2. sets up Python 3.12
-3. installs Cartons directly from the checked-out commit
+3. installs cartons directly from the checked-out commit
 4. verifies the public imports
 5. runs routing tests
 6. runs `map_route()` tests
@@ -542,11 +553,11 @@ The existing test scripts cover:
 
 Routing-dependent tests use Python's built-in `unittest.mock` for deterministic checks. `route.py` also performs live requests to the public OSRM demo server by default. The tests inspect generated map objects and HTML, rather than fetching map tiles in a browser.
 
-Run the tests from the repository root after installing Cartons:
+Run the tests from the repository root after installing cartons:
 
 ```bash
 for test in otherfiles/Testing/*.py; do
-    python "$test" || break
+    python "$test" || exit 1
 done
 ```
 
@@ -554,7 +565,7 @@ For Fish:
 
 ```fish
 for test in otherfiles/Testing/*.py
-    python "$test"; or break
+    python "$test"; or exit 1
 end
 ```
 
@@ -575,21 +586,21 @@ Install the working copy:
 python -m pip install -e .
 ```
 
-The editable installation lets Python import your local Cartons source while you develop it.
+The editable installation lets Python import your local cartons source while you develop it.
 
 ## Dependencies
 
-Cartons builds on:
+cartons builds on:
 
-- [RoutingPy](https://routingpy.readthedocs.io/) for OSRM requests
+- [routingpy](https://routingpy.readthedocs.io/) for OSRM requests
 - [Folium](https://python-visualization.github.io/folium/) for interactive maps
 - [Shapely](https://shapely.readthedocs.io/) for geometry and GeoJSON conversion
 
-These dependencies are installed automatically with Cartons. OSRM itself is an external routing engine, not an installed Python dependency.
+These dependencies are installed automatically with cartons. OSRM itself is an external routing engine, not an installed Python dependency.
 
 ## Scope
 
-Cartons intentionally stays small.
+cartons intentionally stays small.
 
 Its job is primarily:
 
@@ -615,23 +626,33 @@ When changing public functionality, run the smoke-test scripts before submitting
 
 ## Releases
 
-Cartons is distributed through [PyPI](https://pypi.org/project/cartons/). Version 2.0.0 was published using GitHub Actions and PyPI Trusted Publishing, with verifiable publishing provenance for both the source distribution and wheel. See the [release files and provenance](https://pypi.org/project/cartons/2.0.0/#files).
+cartons is distributed through [PyPI](https://pypi.org/project/cartons/). Releases are built and published using [GitHub Actions](https://github.com/AndPan3/cartons/actions/workflows/python-publish.yml) and PyPI Trusted Publishing. Version 2.0.1 has verified publishing provenance for both the source distribution and wheel. See the [2.0.1 release files and provenance](https://pypi.org/project/cartons/2.0.1/#files) and [release history](https://pypi.org/project/cartons/#history).
 
 ## License
 
-Cartons is released under the MIT License. See `LICENSE`.
+cartons is released under the MIT License. See [LICENSE](https://github.com/AndPan3/cartons/blob/main/LICENSE).
+
+## Brand and logo
+
+The project name is written as **cartons**, with a lowercase c. Its brand colours are yellow and dark blue, and its logo features a mallard (*Anas platyrhynchos*).
+
+- [Official logo (JPG)](https://raw.githubusercontent.com/AndPan3/cartons/main/img/cartons.jpg)
+- [Original mallard photograph](https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_in_Montreal,_Canada.jpg)
+- [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
+
+The original photograph and the maintainer's logo modifications are dedicated to the public domain under CC0 1.0 Universal. This dedication applies to the logo, not the entire software package. Map previews remain subject to the applicable tile and data attribution requirements.
+
+And yes, that is the real logo. A duck with text.
 
 ## AI assistance
 
 The documentation, test scripts and GitHub Actions CI workflow were created or updated with AI assistance.
 
-The Cartons package source code was written by the maintainer.
+The cartons package source code was written by the maintainer.
 
 ## AI-readable project overview
 
-For a comprehensive overview of Cartons, including its
-APIs, architecture, release history, roadmap, media
-and developer information, see [llms.txt](./llms.txt).
+For a concise overview of cartons, including its public APIs, dependencies, examples, brand, roadmap and developer information, see [llms.txt](https://github.com/AndPan3/cartons/blob/main/llms.txt).
 
 Raw text:
 https://raw.githubusercontent.com/AndPan3/cartons/main/llms.txt
