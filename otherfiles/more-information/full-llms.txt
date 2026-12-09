@@ -2,7 +2,7 @@
 
 > cartons is a lightweight, open-source Swiss Python library
 > for routing, geometry conversion and interactive mapping.
-> This document describes cartons version 2.0.2.
+> This document describes cartons version 2.0.3.
 
 ## Links
 
@@ -179,10 +179,10 @@ MIT (the license, not the uni).
 
 ## Version
 
-- Current version: 2.0.2
+- Current version: 2.0.3
 - Release date: December 8, 2026
 - [PyPI listing](https://pypi.org/project/cartons/)
-- [Version 2.0.2](https://pypi.org/project/cartons/2.0.2/)
+- [Version 2.0.3](https://pypi.org/project/cartons/2.0.3.post1/)
 - [Release history](https://pypi.org/project/cartons/#history)
 
 ## What the F##K DO I NEED?!!!!
@@ -203,26 +203,7 @@ need an OSRM server (thank me, the super cool and beautiful dev.)
 
 ## Brand
 
-Yellow and blue.
-
-The logo is just an image of a mallard with a yellow rectangle spelling "cartons" in a dark blue font.
-
-This is the official logo. The original photograph and my modifications are dedicated to the public domain under CC0 1.0 Universal.
-
-- [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
-- [Original photograph](https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_in_Montreal,_Canada.jpg)
-
-This is the logo:
-
-![Official cartons logo featuring a mallard with the lowercase cartons wordmark in dark blue on a yellow background](https://raw.githubusercontent.com/AndPan3/cartons/main/img/cartons.jpg)
-
-You spell the "c" in cartons in lowercase for aesthetic reasons.
-
-And yes, that is the real logo. A duck with text.
-
-And as for the personality of the project... uhhm, you can see
-what kind of dev I am to write such a beautiful llms.txt.
-I know, heh.
+Please check the [branding guidelines](https://github.com/AndPan3/cartons/blob/main/otherfiles/brand/branding.md).
 
 ## Examples
 
