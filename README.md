@@ -1,6 +1,10 @@
 
 # cartons
 
+> [!WARNING]
+> This branch is currently under active development and may not work.
+> For the stable version, please use the [main branch](https://github.com/AndPan3/cartons/tree/main).
+
 [AI-readable project overview](https://github.com/AndPan3/cartons/blob/main/llms.txt)
 
 [![PyPI](https://img.shields.io/pypi/v/cartons)](https://pypi.org/project/cartons/)
