@@ -1,0 +1,15 @@
+in:
+Helpers.py
+routing.py
+geocode.py:
+        make it use urrlib
+How to do it:
+    1. helpers.py
+    2. routing.oy
+    If works: -> Push
+        3. geocode.py
+
+in:
+    quickmap.py
+    display.py:
+        combine the two files into display.py

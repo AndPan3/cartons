@@ -29,5 +29,7 @@ def _check_coords(coords):
         if not (-90 <= lat <= 90):
             raise ValueError("Latitude must be between -90 and 90 degrees.")
 
+#HTTP REQUEST
+
 Coordinate = Sequence[float]
 Coordinates = Sequence[Coordinate]

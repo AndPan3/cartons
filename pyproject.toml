@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 
 keywords = ["osrm", "routing", "maps", "folium", "geospatial", "shapely", "gis"]
 
-dependencies = [,
+dependencies = [
   "folium",
   "shapely"
 ]
