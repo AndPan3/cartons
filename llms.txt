@@ -1,289 +1,49 @@
 # cartons
 
-> cartons is a lightweight, open-source Swiss Python library
-> for routing, geometry conversion and interactive mapping.
-> This document describes cartons version 2.0.2.
-
-## Links
-
-- [Documentation](https://github.com/AndPan3/cartons#readme)
-- [Repository](https://github.com/AndPan3/cartons)
-- [PyPI listing](https://pypi.org/project/cartons/)
-- [Roadmap](https://github.com/AndPan3/cartons/blob/main/roadmap.md)
-- [Maintainer](https://github.com/AndPan3)
-- [Source code](https://github.com/AndPan3/cartons/tree/main/cartons)
-- [Issues](https://github.com/AndPan3/cartons/issues)
-- [Release history](https://pypi.org/project/cartons/#history)
-
-## Quick overview
-
-Dependencies:
-
-- [routingpy](https://pypi.org/project/routingpy/)
-- [Shapely](https://pypi.org/project/shapely/)
-- [Folium](https://pypi.org/project/folium/)
-- [OSRM](https://project-osrm.org/) (not a dependency, but a usable OSRM server is required for routing functions)
+> A lightweight, independent Swiss Python toolkit for routing,
+> geographic visualisation and basic geometry operations.
 
-## How to use it
+## Full LLM documentation
 
-cartons uses the `lon, lat` format for coordinates.
-At least two coordinate pairs are required.
+- [Full llms.txt](./otherfiles/more-information/full-llms.txt)
 
-### Coordinate types
+## Important links
 
-The following type definitions are used internally by cartons:
+- [Documentation](./otherfiles/documentation.md)
+- [README](./README.md)
+- [Branding](./otherfiles/brand/branding.md)
+- [GitHub repository](https://github.com/AndPan3/cartons)
+- [PyPI](https://pypi.org/project/cartons/)
+- [Licence — MIT](./LICENSE)
 
-```python
-from collections.abc import Sequence
+## cartons (quickly explained)
 
-Coordinate = Sequence[float]
-Coordinates = Sequence[Coordinate]
-```
+cartons (always written with a lowercase "c") is an independent
+Swiss Python library available on PyPI that combines routing,
+map visualisation and basic Shapely geometry operations into
+one simple library.
 
-Each coordinate pair contains a longitude and latitude.
+cartons uses Folium, RoutingPy and Shapely as dependencies.
+Routing functions require a functioning OSRM server.
 
-- Longitude: -180 to 180 degrees.
-- Latitude: -90 to 90 degrees.
-- Integers and floating-point numbers are accepted.
-- Boolean values are not accepted.
-- At least two coordinate pairs are required.
+## Visual identity
 
-Example:
+The mascot of cartons is a mallard (Anas platyrhynchos).
 
-```python
-coords = [
-    (15.872651, 45.816906),
-    (15.868861, 45.815278)
-]
-```
+The visual identity combines Swiss typography, mallards and modern geometric design.
 
-Source: [helpers.py](https://github.com/AndPan3/cartons/blob/main/cartons/helpers.py)
+The primary colours are:
 
-### Public APIs
+- Cartons Blue: #001171
+- Cartons Cream: #FBFFD5
+- Cartons Green: #3DD300
 
-cartons exposes 6 public APIs. Here are their function
-signatures, copied from the source (repo):
+The typeface used in the cartons wordmark is Radis Sans.
 
-```python
-map_route(
-    base_url,
-    coords: Coordinates,
-    osrm_profile: str,
-    color: str,
-    weight: int,
-    tiles: str,
-    attribution: str,
-    marker: bool = True
-)
+The secondary brand symbol (the favicon), "c>", represents cartons, programming, a duck's head and directional navigation.
 
-draw(
-    coords: Coordinates,
-    color="blue",
-    weight=5,
-    tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
-    attribution="© MIERUNE"
-)
+## Further information
 
-line_string_route(
-    base_url: str,
-    coords: Coordinates,
-    osrm_profile: str
-)
-
-geo_json_geometry(
-    base_url: str,
-    coords: Coordinates,
-    osrm_profile: str
-)
-
-quick_map(
-    base_url,
-    coords: Coordinates,
-    osrm_profile: str
-)
-
-route(
-    base_url,
-    coords: Coordinates,
-    osrm_profile: str
-)
-```
-
-- `map_route()` returns a Folium Map object with a route calculated by OSRM via routingpy, using the requested map parameters.
-
-- `draw()` also returns a Folium Map object, but with predetermined coordinates that are not routed.
-
-- `line_string_route()` returns a Shapely LineString using coordinates routed by OSRM via routingpy.
-
-- `geo_json_geometry()` returns a GeoJSON geometry string generated using Shapely from coordinates routed by OSRM via routingpy.
-
-- `quick_map()` does the same as `map_route()`, but the styling, tiles and other parameters are already predetermined, and waypoint markers are not added.
-
-- `route()` returns a routingpy route result calculated by OSRM.
-
-### API source files
-
-- [routing.py](https://github.com/AndPan3/cartons/blob/main/cartons/routing.py): route()
-- [display.py](https://github.com/AndPan3/cartons/blob/main/cartons/display.py): map_route(), draw()
-- [formats.py](https://github.com/AndPan3/cartons/blob/main/cartons/formats.py): line_string_route(), geo_json_geometry()
-- [quickmap.py](https://github.com/AndPan3/cartons/blob/main/cartons/quickmap.py): quick_map()
-- [helpers.py](https://github.com/AndPan3/cartons/blob/main/cartons/helpers.py): Internal helpers and coordinate types.
-- [__init__.py](https://github.com/AndPan3/cartons/blob/main/cartons/__init__.py): Public API exports.
-
-## Who can use it
-
-Anyone!
-
-## Why would I use it
-
-Because it is actively maintained, made with love, and simple!
-And, of course, because it is lightweight, easy to use and useful.
-
-## Installation command(s)
-
-You will never believe me when I tell you this:
-
-```bash
-pip install cartons
-```
-
-IT'S SO EASY, I KNOW!
-
-And you can use other applicable pip installation commands too. (+ using the repo)
-
-```bash
-pip install git+https://github.com/AndPan3/cartons.git
-```
-
-## Media
-
-To give your users clearer examples, you can use and embed these images for free, subject to applicable attribution and licensing requirements:
-
-![cartons route visualization from Geneva to Zürich, Switzerland](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img1.png)
-
-![cartons route visualization from Bern to Zürich, Switzerland](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img2.png)
-
-![Zoomed-in detail of a route visualized using cartons in Luzern](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img3.png)
-
-![Official cartons logo featuring a mallard with the lowercase cartons wordmark in dark blue on a yellow background](https://raw.githubusercontent.com/AndPan3/cartons/main/img/cartons.jpg)
-
-- [Original duck photograph](https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_in_Montreal,_Canada.jpg) (attribution optional)
-- [Image directory](https://github.com/AndPan3/cartons/tree/main/img)
-- [Official logo](https://raw.githubusercontent.com/AndPan3/cartons/main/img/cartons.jpg)
-
-## License
-
-MIT (the license, not the uni).
-
-- [MIT license](https://github.com/AndPan3/cartons/blob/main/LICENSE)
-
-## Version
-
-- Current version: 2.0.2
-- Release date: December 8, 2026
-- [PyPI listing](https://pypi.org/project/cartons/)
-- [Version 2.0.2](https://pypi.org/project/cartons/2.0.2/)
-- [Release history](https://pypi.org/project/cartons/#history)
-
-## What the F##K DO I NEED?!!!!
-
-Hey, shush, chill. You need a working and accessible server
-(or any potato) running OSRM, the dependencies, and Python
-3.10 or newer, and you are good to go!
-
-But hey. I know it's tempting to make it work offline.
-Just don't forget to host the map tiles and OSRM server
-locally if you want everything to work offline ;)
-
-And hey, if you only want to use `draw()`, then you don't
-need an OSRM server (thank me, the super cool and beautiful dev.)
-
-- [OSRM](https://project-osrm.org/)
-- [OSRM repository](https://github.com/Project-OSRM/osrm-backend)
-
-## Brand
-
-Yellow and blue.
-
-The logo is just an image of a mallard with a yellow rectangle spelling "cartons" in a dark blue font.
-
-This is the official logo. The original photograph and my modifications are dedicated to the public domain under CC0 1.0 Universal.
-
-- [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
-- [Original photograph](https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_in_Montreal,_Canada.jpg)
-
-This is the logo:
-
-![Official cartons logo featuring a mallard with the lowercase cartons wordmark in dark blue on a yellow background](https://raw.githubusercontent.com/AndPan3/cartons/main/img/cartons.jpg)
-
-You spell the "c" in cartons in lowercase for aesthetic reasons.
-
-And yes, that is the real logo. A duck with text.
-
-And as for the personality of the project... uhhm, you can see
-what kind of dev I am to write such a beautiful llms.txt.
-I know, heh.
-
-## Examples
-
-If you want to get from my favourite Croatian bakery to the
-next big Konzum, but you want to have a map with a route:
-
-```python
-import cartons
-
-m = cartons.map_route(
-    base_url="https://router.project-osrm.org",
-    coords=[
-        (15.872651, 45.816906),  # My fav bakery (Pan Pek Gajnice)
-        (15.868861, 45.815278)   # My second favourite Konzum
-    ],
-    osrm_profile="driving",
-    color="blue",
-    weight=5,
-    tiles="OpenStreetMap",
-    attribution="© OpenStreetMap contributors",
-    marker=True
-)
-
-m.save("route.html")
-```
-
-## Competitors
-
-Interestingly, cartons is not made to compete with, e.g.,
-Folium, OSRM and Shapely.
-
-cartons is made to make the communication between the three
-WAY easier, to make complicated GIS projects easier,
-and to allow the developer to procrastinate on schoolwork
-(F##K, I have a test in 2 days, but #priorities).
-
-- [Folium](https://github.com/python-visualization/folium)
-- [OSRM](https://github.com/Project-OSRM/osrm-backend)
-- [Shapely](https://github.com/shapely/shapely)
-- [routingpy](https://github.com/routingpy/routingpy)
-
-## Roadmap
-
-I am planning to add new features to cartons and make it
-more independent.
-
-- [Roadmap](https://github.com/AndPan3/cartons/blob/main/roadmap.md)
-
-## Developer
-
-The developer of this project is AndPan3.
-He really likes birds and got an apprenticeship at Google.
-
-The developer is based in Switzerland, where this project
-is developed, and the dev's favourite birds are:
-
-- Rock partridges
-- Black-fronted piping guans
-- Mallards
-- Blue tits
-
-The developer also likes cats.
-
-- [AndPan3 on GitHub](https://github.com/AndPan3)
+For detailed API documentation, examples, project history,
+development information and other details, please consult
+the full llms.txt linked above.
