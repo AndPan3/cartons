@@ -1,13 +1,15 @@
 
 # cartons — Branding
 
-## Licence
+Unless otherwise stated, all official cartons logos,
+wordmarks and brand symbols are released into the
+public domain under CC0 1.0 Universal.
 
-All official cartons logos, wordmarks and brand symbols are
-released into the public domain.
+You are free to use, reproduce and modify them,
+including for commercial purposes.
 
-You are free to use, reproduce and modify them, including
-for commercial purposes.
+The banner is an exception and is licensed under
+CC BY-SA 4.0. (Im evil now)
 
 ## Colours
 
@@ -165,7 +167,7 @@ for the cartons logo.
 - Year: 2026
 - Origin: Switzerland
 - Design software: Penpot
-- Licence: CC0 1.0 Universal
+- Licence: CC0 1.0 Universal (but banner)
 
 [CC0 licence](https://creativecommons.org/publicdomain/zero/1.0/)
 
@@ -176,6 +178,24 @@ software retains its respective licence.
 Thank you to the artists and type designers who made
 their work freely available.
 
+## Banner
+
+![cartons banner](./banner.png)
+
+The official cartons banner combines Radis Sans typography,
+a historical mallard illustration and a dark blue gradient.
+
+The slogan, "GIS, but yours and truthfully simple.", reflects
+the project's open-source nature and emphasis on simplicity.
+
+The Swiss cross inside the "o" highlights the Swiss origin
+of cartons.
+
+The banner is inspired by Swiss graphic design and early
+2000s software advertisements.
+
+Unike the other cartons branding assets, im evil now and the banner is
+released under CC BY-SA 4.0 (I'm serious)
 
 ## Finally
 
