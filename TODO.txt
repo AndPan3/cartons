@@ -13,3 +13,7 @@ in:
     quickmap.py
     display.py:
         combine the two files into display.py
+
+AFTER (if you are me in a week, ignore this at first)
+everything in TODO
+gosh its fun to be here on the dev branch
