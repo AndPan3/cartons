@@ -640,6 +640,7 @@ cartons is released under the MIT License. See [LICENSE](https://github.com/AndP
 The project name is written as **cartons**, with a lowercase c. Its brand colours are light yellow, dark blue and green, and its logo features a mallard (*Anas platyrhynchos*).
 
 - [Official logo (PNG)](./brand/logo-full.png)
+- [Wordmark (SVG)](./brand/logo.svg)
 - [Favicon (SVG)](./brand/favicon.svg)
 - [Branding and artwork credits](./brand/branding.md)
 - [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)

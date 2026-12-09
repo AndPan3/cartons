@@ -78,7 +78,7 @@ towards the right.
 
 ## Wordmark
 
-<!-- Add the wordmark image here when a standalone wordmark file is available. -->
+![Full wordmark](./logo.svg)
 
 The wordmark consists of the lowercase lettering "cartons."
 in Radis Sans.
@@ -114,7 +114,10 @@ meanings:
 - Together, "c>" also resembles a directional navigation
   marker, connecting it to routing and digital maps.
 
+## Older media
 
+You can find older media under the folder /older-media/ from here.
+There you will see the first logo for example. (suprise its so thoughtful). The first logo was released yesterday as of December 9 2026
 ## why does it look like that
 
 Well because cartons is swiss, it uses a duck native to Switzerland and also uses a Swiss Font. I really like the font because it looks both retro and futuristic at the same time.

@@ -1,16 +1,18 @@
 
 # cartons
 
-[AI-readable project overview](./llms.txt)
+[AI-readable project overview](https://github.com/AndPan3/cartons/blob/main/llms.txt)
 
 [![PyPI](https://img.shields.io/pypi/v/cartons)](https://pypi.org/project/cartons/)
 [![Python](https://img.shields.io/pypi/pyversions/cartons)](https://pypi.org/project/cartons/)
-[![License](https://img.shields.io/github/license/AndPan3/cartons)](./LICENSE)
+[![License](https://img.shields.io/github/license/AndPan3/cartons)](https://github.com/AndPan3/cartons/blob/main/LICENSE)
 [![CI](https://github.com/AndPan3/cartons/actions/workflows/tests.yml/badge.svg)](https://github.com/AndPan3/cartons/actions/workflows/tests.yml)
 
-![cartons logo](./otherfiles/brand/logo-full.png)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/logo-full.png" width="60%" alt="cartons logo">
+</p>
 
-**For the full documentation, visit [the cartons documentation](./otherfiles/documentation.md).**
+**For the full documentation, visit [the cartons documentation](https://github.com/AndPan3/cartons/blob/main/otherfiles/documentation.md).**
 
 ## What is cartons?
 
@@ -62,13 +64,15 @@ m.save("route.html")
 
 ## Important links
 
-- [Documentation](./otherfiles/documentation.md)
+- [Documentation](https://github.com/AndPan3/cartons/blob/main/otherfiles/documentation.md)
 - [PyPI](https://pypi.org/project/cartons/)
 - [GitHub](https://github.com/AndPan3/cartons)
-- [AI-readable overview](./llms.txt)
-- [Branding](./otherfiles/brand/branding.md)
-- [Roadmap](./roadmap.md)
-- [Licence — MIT](./LICENSE)
+- [AI-readable overview](https://raw.githubusercontent.com/AndPan3/cartons/main/llms.txt)
+- [Full LLM documentation](https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/more-information/full-llms.txt)
+- [Branding](https://github.com/AndPan3/cartons/blob/main/otherfiles/brand/branding.md)
+- [Brand assets](https://github.com/AndPan3/cartons/tree/main/otherfiles/brand)
+- [Roadmap](https://github.com/AndPan3/cartons/blob/main/roadmap.md)
+- [Licence — MIT](https://github.com/AndPan3/cartons/blob/main/LICENSE)
 
 ## Important information
 
@@ -78,7 +82,10 @@ m.save("route.html")
 - cartons is always written with a lowercase "c".
 - The official mascot of cartons is a mallard
   (Anas platyrhynchos).
+- The official logos and wordmarks are in the public domain.
 
 Made in Switzerland.
 
 Have a wonderful day!
+
+<img src="https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/favicon.svg" width="64" alt="cartons brand symbol">
