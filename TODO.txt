@@ -17,3 +17,14 @@ in:
 AFTER (if you are me in a week, ignore this at first)
 everything in TODO
 gosh its fun to be here on the dev branch
+
+AFTER the AFTER:
+    Mabye support another OSRM style routing machine
+    Confirmed (by me, ik trustworthy) to be added:
+        Valhalla
+            FUTURE ANDREJ: VALHALLA SUPPORTS OSRM FORMATTING
+                note: engine parameter in routing then defaulting to osrm
+    Mabye:
+        openrouteservice
+
+Yo this abt to be a real project
