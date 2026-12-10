@@ -9,10 +9,6 @@ How to do it:
     If works: -> Push
         3. geocode.py
 
-in:
-    quickmap.py
-    display.py:
-        combine the two files into display.py
 
 AFTER (if you are me in a week, ignore this at first)
 everything in TODO
@@ -28,3 +24,10 @@ AFTER the AFTER:
         openrouteservice
 
 Yo this abt to be a real project
+
+Finished:
+
+    in:
+    quickmap.py
+    display.py:
+        combine the two files into display.py
