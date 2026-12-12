@@ -8,11 +8,15 @@ How to do it:
     2. routing.oy
     If works: -> Push
         3. geocode.py
-
+the HTTP file will not be in helpers.py but in http.py or request.py because the requests are so important for this project that i cant just... put requests in helpers.py
 
 AFTER (if you are me in a week, ignore this at first)
 everything in TODO
 gosh its fun to be here on the dev branch
+        
+MAKE THE DOCUMENTATION SERIOUS BUT WITH PERSONALITY
+
+Valhalla is most probable to be added too because it geniuenly cant be so hard
 
 AFTER the AFTER:
     Mabye support another OSRM style routing machine
