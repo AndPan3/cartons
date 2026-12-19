@@ -2,7 +2,8 @@
 
 [README](../README.md) · [Migration from 2.0.x](#migrating-from-20x) · [Routing](#routing) · [Trips](#optimise-waypoint-order) · [Maps](#maps) · [Geometry](#geometry) · [Tests](#testing-and-development)
 
-This guide follows the code in this checkout. If you installed from PyPI, use the documentation for your [release](https://github.com/AndPan3/cartons/releases). The examples below use the development API.
+> [!IMPORTANT]
+> This documentation and the [README](../README.md) describe an unreleased version of cartons. For cartons 2.0.3 (including 2.0.3.post1), please visit [PyPI](https://pypi.org/project/cartons/2.0.3.post1/) or the archived [README](https://github.com/AndPan3/cartons/blob/65f5f0d1f0a668032bf7522a70aad69eda2a2a46/README.md) and [documentation](https://github.com/AndPan3/cartons/blob/65f5f0d1f0a668032bf7522a70aad69eda2a2a46/otherfiles/documentation.md).
 
 ## Installation
 
@@ -368,4 +369,4 @@ The cartons package source code was written by the maintainer.
 
 ## AI-readable project overview
 
-The [short overview](../llms.txt) and [full LLM notes](more-information/full-llms.txt) may describe earlier releases. For this checkout, use the signatures and examples above.
+See the [short overview](../llms.txt) and [full LLM notes](more-information/full-llms.txt).

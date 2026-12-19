@@ -16,7 +16,7 @@ cartons is a Swiss Python library for routing with OSRM and Valhalla, drawing in
 [Documentation](otherfiles/documentation.md) · [Migration guide](otherfiles/documentation.md#migrating-from-20x) · [Roadmap](roadmap.md) · [PyPI](https://pypi.org/project/cartons/)
 
 > [!IMPORTANT]
-> This README describes the development API. The [published package](https://pypi.org/project/cartons/) may have a different API. To follow these examples, install the checkout that contains this README.
+> This README and [documentation.md](otherfiles/documentation.md) describe an unreleased version of cartons. For cartons 2.0.3 (including 2.0.3.post1), please visit [PyPI](https://pypi.org/project/cartons/2.0.3.post1/) or the archived [README](https://github.com/AndPan3/cartons/blob/65f5f0d1f0a668032bf7522a70aad69eda2a2a46/README.md) and [documentation](https://github.com/AndPan3/cartons/blob/65f5f0d1f0a668032bf7522a70aad69eda2a2a46/otherfiles/documentation.md).
 
 ## Get started
 
@@ -83,7 +83,7 @@ OSRM is the default. Valhalla also supports `costing_options` on routing and geo
 - [Run the offline tests](otherfiles/documentation.md#testing-and-development)
 - [Map tiles and attribution](otherfiles/documentation.md#map-tiles-and-attribution)
 - [Branding and artwork credits](otherfiles/brand/branding.md) · [MIT licence](LICENSE)
-- [AI-readable overview](llms.txt) · [Full LLM notes](otherfiles/more-information/full-llms.txt) (may describe earlier releases)
+- [AI-readable overview](llms.txt) · [Full LLM notes](otherfiles/more-information/full-llms.txt)
 
 Made in Switzerland. The mallard is intentional.
 
