@@ -1,4 +1,4 @@
-from .routing import route
+from .http import route
 from shapely import LineString
 from .helpers import Coordinates
 from shapely import to_geojson

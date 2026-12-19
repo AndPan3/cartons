@@ -1,4 +1,4 @@
-from .routing import route
+from .http import route
 import folium
 from .helpers import Coordinates, _to_folium, _markers, _check_coords
 
