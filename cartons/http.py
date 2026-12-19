@@ -5,7 +5,8 @@ def route(
         coords, 
         profile,
         engine = "osrm",
-        geojson =  False):
+        geojson =  False,
+        costing_options = None):
 
         engine = engine.strip().lower()
         _check_coords(coords)
@@ -32,8 +33,26 @@ def route(
                 json_result = result.json()
                 return json_result
         elif engine == "valhalla":
-                raise NotImplementedError("Valhalla is not supported yet.")
 
+                locations = []
+                costing = profile
+                payload = {
+                        "locations": locations,
+                        "costing": costing
+                }
+                if costing_options != None:
+                        payload["costing_options"]=costing_options
+                valhalla_api = f"{base_url}/route"
+
+                for lon, lat in coords:
+                        lonlat = {"lon": lon, "lat": lat}
+                        locations.append(lonlat)
+                
+                result = requests.post(valhalla_api,json=payload, timeout=30)
+                print(payload)
+                result.raise_for_status()
+                json_result = result.json()
+                return json_result
         #dont check for profiles because people can add their profiles induvidually
 
 def geocode():
