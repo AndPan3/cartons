@@ -6,7 +6,8 @@ def route(
         profile,
         engine = "osrm",
         geojson =  False,
-        costing_options = None):
+        costing_options = None,
+        trip = False):
 
         engine = engine.strip().lower()
         _check_coords(coords)
@@ -22,11 +23,15 @@ def route(
                 formatted_coords.append(prepared_coords) 
         formatted_coords = ";".join(formatted_coords)
 
-        osrm_api = f"{base_url}/route/v1/{profile}/{formatted_coords}?overview=full"
 
         if engine == "osrm":
+                service = "route"
+                additions = "overview=full"
                 if geojson:
-                        osrm_api = f"{base_url}/route/v1/{profile}/{formatted_coords}?geometries=geojson&overview=full"
+                        additions = "overview=full&geometries=geojson"
+                if trip:
+                        service = "trip"
+                osrm_api = f"{base_url}/{service}/v1/{profile}/{formatted_coords}?{additions}"
                 timeout = 30
                 result = requests.get(osrm_api,timeout=timeout)
                 result.raise_for_status()
@@ -45,7 +50,10 @@ def route(
                         payload["shape_format"] = "geojson"
                 if costing_options != None:
                         payload["costing_options"]=costing_options
-                valhalla_api = f"{base_url}/route"
+                if trip:
+                        valhalla_api = f"{base_url}/optimized_route"
+                else:
+                        valhalla_api = f"{base_url}/route"
 
                 for lon, lat in coords:
                         lonlat = {"lon": lon, "lat": lat}
