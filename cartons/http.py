@@ -40,6 +40,9 @@ def route(
                         "locations": locations,
                         "costing": costing
                 }
+                if geojson:
+                        payload["format"] = "osrm"
+                        payload["shape_format"] = "geojson"
                 if costing_options != None:
                         payload["costing_options"]=costing_options
                 valhalla_api = f"{base_url}/route"
@@ -49,7 +52,6 @@ def route(
                         locations.append(lonlat)
                 
                 result = requests.post(valhalla_api,json=payload, timeout=30)
-                print(payload)
                 result.raise_for_status()
                 json_result = result.json()
                 return json_result
