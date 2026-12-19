@@ -15,7 +15,13 @@ def route(
         
         profile = profile.strip().lower()
 
-        osrm_api = f"{base_url}/route/v1/{profile}/{coords}"
+        formatted_coords = []
+        for lat, lon in coords:
+                prepared_coords = f"{lon},{lat}"
+                formatted_coords.append(prepared_coords)  
+        formatted_coords = ";".join(formatted_coords)
+
+        osrm_api = f"{base_url}/route/v1/{profile}/{formatted_coords}"
         #dont check for profiles because people can add their profiles induvidually
 
 def geocode(
