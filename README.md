@@ -5,7 +5,7 @@
 > This branch is currently under active development and may not work.
 > For the stable version, please use the [main branch](https://github.com/AndPan3/cartons/tree/main).
 
-And also: All routing functions on this branch are currently broken.
+THE ROUTING FUNCTIONS WORK AGAIN
 
 [AI-readable project overview](https://github.com/AndPan3/cartons/blob/main/llms.txt)
 
