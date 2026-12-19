@@ -1,73 +1,72 @@
-import os
-from types import SimpleNamespace
-from unittest.mock import patch
+import unittest
+from itertools import product
+
+import requests
+
 from cartons import route
+from support import BASE, ENGINES, GEOMETRY, OPTIONS, POINTS, RoutingCase, response
 
-base_url = "https://router.project-osrm.org"
 
-coords = [
-    (13.388860, 52.517037),
-    (13.397634, 52.529407)
-]
+class RouteTests(RoutingCase):
+    def test_default_engine_and_two_stops(self):
+        self.send.return_value = response({"routes": [{"geometry": "encoded"}]})
+        data = route(BASE, [(-1.2, 45), (0, 47)], " Custom ")
+        self.assertEqual(data["routes"][0]["geometry"], "encoded")
+        self.send.assert_called_once()
+        self.assertEqual(self.send.call_args.args[0].url,
+                         BASE + "/route/v1/custom/-1.2,45;0,47?overview=full")
 
-waypoints = [
-    coords[0],
-    (13.393, 52.523),
-    coords[1]
-]
+    def test_osrm_services_and_geometry(self):
+        for trip, geojson in product((False, True), repeat=2):
+            with self.subTest(trip=trip, geojson=geojson):
+                geometry = {"type": "LineString", "coordinates": GEOMETRY}
+                data = {"code": "Ok", "trips" if trip else "routes": [
+                    {"geometry": geometry if geojson else "encoded"}]}
+                self.send.return_value = response(data)
+                result = route(BASE, POINTS, " Driving ", engine=" OSRM ",
+                               geojson=geojson, trip=trip)
+                self.check_request("osrm", "driving", trip=trip, geojson=geojson)
+                self.assertEqual(result, data)
 
-with patch("cartons.routing.OSRM") as osrm:
-    for points in (coords, waypoints):
-        result = SimpleNamespace(
-            geometry=[list(p) for p in points],
-            distance=1500,
-            duration=300
-        )
+    def test_valhalla_services_geometry_and_costing(self):
+        for trip, geojson, options in product((False, True), (False, True), (None, OPTIONS)):
+            with self.subTest(trip=trip, geojson=geojson, options=options):
+                data = ({"routes": [{"geometry": {"type": "LineString",
+                                                  "coordinates": GEOMETRY}}]}
+                        if geojson else {"trip": {"legs": [{"shape": "encoded"}]}})
+                self.send.return_value = response(data)
+                result = route(BASE, POINTS, " AUTO ", " Valhalla ", geojson,
+                               options, trip=trip)
+                self.check_request("valhalla", "auto", trip=trip,
+                                   geojson=geojson, options=options)
+                self.assertEqual(result, data)
 
-        osrm.return_value.directions.return_value = result
+    def test_invalid_input_never_sent(self):
+        with self.assertRaisesRegex(ValueError, "djibouti"):
+            route(BASE, POINTS, "driving", engine="djibouti")
+        for engine, profile in ENGINES:
+            for points in ([], [(7, 47)], [(8, 91), (7, 47)], [(False, 47), (7, 47)]):
+                with self.subTest(engine=engine, points=points), self.assertRaises(ValueError):
+                    route(BASE, points, profile, engine=engine)
+        self.send.assert_not_called()
 
-        assert route(base_url, points, "driving") is result
+    def test_http_errors_propagate_before_decoding(self):
+        for engine, profile in ENGINES:
+            for status in (400, 503):
+                with self.subTest(engine=engine, status=status):
+                    self.send.return_value = response({}, status)
+                    self.send.return_value._content = b"not JSON"
+                    with self.assertRaises(requests.HTTPError) as caught:
+                        route(BASE, POINTS, profile, engine=engine)
+                    self.assertEqual(caught.exception.response.status_code, status)
 
-        osrm.assert_called_with(base_url=base_url)
+    def test_transport_errors(self):
+        for engine, profile in ENGINES:
+            for error in (requests.Timeout, requests.ConnectionError):
+                self.send.side_effect = error
+                with self.subTest(engine=engine, error=error), self.assertRaises(error):
+                    route(BASE, POINTS, profile, engine=engine)
 
-        osrm.return_value.directions.assert_called_with(
-            overview="full",
-            profile="driving",
-            locations=points
-        )
 
-    osrm.return_value.directions.reset_mock()
-
-    for invalid in (
-        [(7, 47)],
-        [(7, 91), (8, 48)],
-        [(True, 47), (8, 48)]
-    ):
-        try:
-            route(base_url, invalid, "driving")
-        except ValueError:
-            pass
-        else:
-            raise AssertionError(
-                f"Invalid coordinates accepted: {invalid!r}"
-            )
-
-    osrm.return_value.directions.assert_not_called()
-
-print("Routing arguments and validation OK")
-
-# Live OSRM test
-if os.environ.get("CARTONS_SKIP_LIVE") != "1":
-    for points in (coords, waypoints):
-        result = route(base_url, points, "driving")
-
-        assert result.distance > 0
-        assert result.duration > 0
-        assert len(result.geometry) >= 2
-
-        assert all(
-            -180 <= lon <= 180 and -90 <= lat <= 90
-            for lon, lat in result.geometry
-        )
-
-    print("Live OSRM routing OK")
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

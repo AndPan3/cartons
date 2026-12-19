@@ -1,59 +1,10 @@
-import folium
+import unittest
+
 from cartons import draw
+from support import POINTS, RoutingCase
 
-coords = [
-    (13.388860, 52.517037),
-    (7.907760, 47.349375),
-    (13.397634, 52.529407)
-]
 
-expected = [[lat, lon] for lon, lat in coords]
-
-m = draw(coords)
-
-assert isinstance(m, folium.Map)
-
-line = next(
-    c for c in m._children.values()
-    if isinstance(c, folium.PolyLine)
-)
-
-assert line.locations == expected
-assert line.options["color"] == "blue"
-assert line.options["weight"] == 5
-
-bounds = next(
-    c for c in m._children.values()
-    if isinstance(c, folium.FitBounds)
-)
-
-assert bounds.bounds == expected
-
-assert any(
-    isinstance(c, folium.TileLayer)
-    and "tile.mierune.co.jp" in c.tiles
-    for c in m._children.values()
-)
-
-custom = draw(
-    coords[:2],
-    color="red",
-    weight=10,
-        tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
-        attribution="Copyright: MIERUNEs",
-)
-
-line = next(
-    c for c in custom._children.values()
-    if isinstance(c, folium.PolyLine)
-)
-
-assert line.options["color"] == "red"
-assert line.options["weight"] == 10
-assert coords[0] == (13.388860, 52.517037)
-assert "L.polyline" in m.get_root().render()
-
-for invalid in (
+INVALID = (
     [],
     [(7, 47)],
     [(181, 47), (8, 48)],
@@ -72,19 +23,29 @@ for invalid in (
     [(7, None), (8, 48)],
     [(7,), (8, 48)],
     [(7, 47, 500), (8, 48)],
-):
-    try:
-        draw(invalid)
-    except (ValueError, TypeError):
-        pass
-    else:
-        raise AssertionError(
-            f"Invalid coordinates accepted: {invalid!r}"
-        )
-
-assert isinstance(
-    draw([[-180, -90], [180, 90]]),
-    folium.Map
 )
 
-print("Drawing, tiles, coordinate order and validation OK")
+
+class DrawTests(RoutingCase):
+    def test_defaults_and_coordinate_order(self):
+        points = list(POINTS)
+        result = draw(points)
+        self.check_map(result, POINTS, "blue", 5, "tile.mierune.co.jp")
+        self.assertEqual(points, POINTS)
+        self.send.assert_not_called()
+
+    def test_custom_style_and_boundary_values(self):
+        points = [[-180, -90], [180, 90]]
+        tiles = "https://tiles.invalid/{z}/{x}/{y}.png"
+        result = draw(points, color="red", weight=10, tiles=tiles, attribution="Test")
+        self.check_map(result, points, "red", 10, tiles)
+
+    def test_invalid_coordinates(self):
+        for points in INVALID:
+            with self.subTest(points=points), self.assertRaises(ValueError):
+                draw(points)
+        self.send.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

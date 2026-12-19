@@ -1,96 +1,30 @@
+import unittest
 
-from types import SimpleNamespace
-from unittest.mock import patch
-import folium
 from cartons import map_route
+from support import BASE, ENGINES, GEOMETRY, POINTS, RoutingCase
 
-base_url = "https://router.project-osrm.org"
+TILES = "https://tiles.invalid/{z}/{x}/{y}.png"
 
-coords = [
-    (13.388860, 52.517037),
-    (13.393, 52.523),
-    (13.397634, 52.529407)
-]
 
-geometry = [
-    list(coords[0]),
-    [13.39, 52.519],
-    list(coords[1]),
-    [13.396, 52.527],
-    list(coords[2])
-]
+class MapRouteTests(RoutingCase):
+    def test_markers_follow_stops_and_line_follows_geometry(self):
+        for engine, profile in ENGINES:
+            for marker in (True, False):
+                with self.subTest(engine=engine, marker=marker):
+                    result = map_route(BASE, POINTS, osrm_profile=profile,
+                                       color="purple", weight=7, tiles=TILES,
+                                       attribution="Test tiles", engine=engine,
+                                       marker=marker)
+                    self.check_request(engine, profile)
+                    self.check_map(result, GEOMETRY, "purple", 7, TILES,
+                                   POINTS if marker else [])
+                    self.assertIn("Test tiles", result.get_root().render())
 
-expected = [[lat, lon] for lon, lat in geometry]
+    def test_invalid_latitude(self):
+        with self.assertRaises(ValueError):
+            map_route(BASE, [(7, 91), (8, 48)], "driving", "blue", 5, TILES, "Test")
+        self.send.assert_not_called()
 
-with patch("cartons.routing.OSRM") as osrm:
-    osrm.return_value.directions.return_value = SimpleNamespace(
-        geometry=geometry
-    )
 
-    for marker in (True, False):
-        m = map_route(
-            base_url,
-            coords,
-            osrm_profile="driving",
-            color="red",
-            weight=5,
-            tiles="OpenStreetMap",
-            attribution="OpenStreetMap contributors",
-            marker=marker
-        )
-
-        assert isinstance(m, folium.Map)
-
-        markers = [
-            c for c in m._children.values()
-            if isinstance(c, folium.Marker)
-        ]
-
-        assert [c.location for c in markers] == (
-            [[lat, lon] for lon, lat in coords]
-            if marker else []
-        )
-
-        line = next(
-            c for c in m._children.values()
-            if isinstance(c, folium.PolyLine)
-        )
-
-        assert line.locations == expected
-        assert line.options["color"] == "red"
-        assert line.options["weight"] == 5
-
-        bounds = next(
-            c for c in m._children.values()
-            if isinstance(c, folium.FitBounds)
-        )
-
-        assert bounds.bounds == expected
-        assert "L.polyline" in m.get_root().render()
-
-    osrm.return_value.directions.assert_called_with(
-        overview="full",
-        profile="driving",
-        locations=coords
-    )
-
-    osrm.return_value.directions.reset_mock()
-
-    try:
-        map_route(
-            base_url,
-            [(7, 91), (8, 48)],
-            "driving",
-            "red",
-            5,
-            "OpenStreetMap",
-            "OpenStreetMap contributors"
-        )
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("Invalid coordinates accepted")
-
-    osrm.return_value.directions.assert_not_called()
-
-print("Route maps, waypoint markers, styling, bounds and validation OK")
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
