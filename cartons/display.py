@@ -8,9 +8,13 @@ def map_route(
         osrm_profile: str,
         color:str, weight:int,
         tiles:str,attribution:str,
+        engine = "osrm",
         marker: bool= True):
-    getroute=route(base_url, coords, osrm_profile)
-    routecoords = getroute.geometry
+
+    
+    getroute=route(base_url, coords, osrm_profile, engine, geojson=True)
+    routecoords = getroute["routes"][0]["geometry"]["coordinates"]
+
     foliummarkercoords = _to_folium(coords)
     foliumcoords = _to_folium(routecoords) 
     #create_map
@@ -57,13 +61,16 @@ def draw(
 def quick_map(
         base_url,
         coords: Coordinates,
-        osrm_profile: str
+        osrm_profile: str,
+        engine = "osrm",
 ):
     getroute=route(base_url,
                     coords,
-                    osrm_profile)
+                    osrm_profile,
+                    engine,
+                    geojson = True)
 
-    routecoords = getroute.geometry
+    routecoords = getroute["routes"][0]["geometry"]["coordinates"]
     foliumcoords = _to_folium(routecoords)
     sm = folium.Map(
         tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",

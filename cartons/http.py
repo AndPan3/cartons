@@ -1,12 +1,11 @@
 import requests
 from .helpers import _check_coords
-
 def route(
         base_url, 
         coords, 
         profile,
         engine = "osrm",
-        result_geojson =  False):
+        geojson =  False):
 
         engine = engine.strip().lower()
         _check_coords(coords)
@@ -17,15 +16,15 @@ def route(
         profile = profile.strip().lower()
 
         formatted_coords = []
-        for lat, lon in coords:
+        for lon, lat in coords:
                 prepared_coords = f"{lon},{lat}"
-                formatted_coords.append(prepared_coords)  
+                formatted_coords.append(prepared_coords) 
         formatted_coords = ";".join(formatted_coords)
 
         osrm_api = f"{base_url}/route/v1/{profile}/{formatted_coords}?overview=full"
 
         if engine == "osrm":
-                if result_geojson:
+                if geojson:
                         osrm_api = f"{base_url}/route/v1/{profile}/{formatted_coords}?geometries=geojson&overview=full"
                 timeout = 30
                 result = requests.get(osrm_api,timeout=timeout)
