@@ -4,17 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cartons"
-version = "2.0.3.post1"
+version = "0.0.0.dev"
 description = "Simple OSRM routing and Folium map drawing toolkit"
 readme = "README.md"
 requires-python = ">=3.10"
 
-keywords = ["osrm", "routing", "maps", "folium", "geospatial"]
+keywords = ["osrm", "routing", "maps", "folium", "geospatial", "shapely", "gis"]
 
 dependencies = [
-  "routingpy",
   "folium",
-  "shapely"
+  "shapely",
+  "requests"
 ]
 
 classifiers = [

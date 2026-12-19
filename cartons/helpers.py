@@ -1,5 +1,6 @@
 import folium
 from collections.abc import Sequence
+import requests
 def _to_folium(coords):
     return [[lat, lon] for lon, lat in coords]
 
@@ -28,6 +29,11 @@ def _check_coords(coords):
             raise ValueError("Longitude must be between -180 and 180 degrees.")
         if not (-90 <= lat <= 90):
             raise ValueError("Latitude must be between -90 and 90 degrees.")
+
+#HTTP REQUEST
+def request(url: str, params:dict):
+    response = requests.get(url, params=params)
+    return response.json()
 
 Coordinate = Sequence[float]
 Coordinates = Sequence[Coordinate]
