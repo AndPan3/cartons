@@ -10,3 +10,9 @@ from .formats import bounds
 from .formats import centroid
 from .formats import buffer
 from .formats import intersects
+from .formats import distance
+from .formats import length
+from .formats import reverse
+from .formats import split
+from .formats import point
+from .formats import linestring
