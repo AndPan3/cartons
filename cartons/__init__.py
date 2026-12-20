@@ -6,3 +6,7 @@ from .formats import line_string_route
 from .formats import geo_json_geometry
 from .formats import route_export
 from .formats import simplify
+from .formats import bounds
+from .formats import centroid
+from .formats import buffer
+from .formats import intersects

@@ -1,6 +1,8 @@
 from .http import route
-from .helpers import Coordinates
+from .helpers import Coordinates,_check_coords
 from shapely import to_wkt, to_wkb, to_geojson, to_ragged_array, LineString, simplify
+import shapely
+import warnings
 
 def line_string_route(
     base_url: str,
@@ -71,11 +73,36 @@ def route_export(
         return to_wkb(linestring, hex=True)
     
 def simplify(coords, tolerance):
+    _check_coords(coords)
     if isinstance(tolerance, (int, float)):
-        if tolerance =<0:
+        if tolerance <=0:
             raise ValueError("Tolerance must be above 0")
         else:
             linestring = LineString(coords)
             return linestring.simplify(tolerance, preserve_topology=True)
     else:
         raise ValueError("Tolerance must be an integer or float")
+
+def bounds(coords):
+    _check_coords(coords)
+    linestring = LineString(coords)
+    return shapely.bounds(linestring).tolist()
+
+def centroid(coords):
+    _check_coords(coords)
+    linestring = LineString(coords)
+    return shapely.centroid(linestring)
+
+def buffer(coords, radius, single_sided = False):
+    _check_coords(coords)
+    linestring = LineString(coords)
+    return shapely.buffer(linestring,radius, single_sided=single_sided)
+
+def intersects(routes):
+    if len(routes) > 2:
+        warnings.warn("Only two routes are supported. Using the first two.", stacklevel=2)
+    if len(routes) < 2:
+        raise ValueError("You need to have at least 2 routes.")
+    _check_coords(routes[0])
+    _check_coords(routes[1])
+    return bool(shapely.intersects(LineString(routes[0]), LineString(routes[1])))
