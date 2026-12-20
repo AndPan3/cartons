@@ -12,7 +12,7 @@ def map_route(
         marker: bool= True):
 
     
-    getroute=route(base_url, coords, osrm_profile, engine, geojson=True)
+    getroute=route(base_url, coords, osrm_profile, engine, {"geojson":True})
     routecoords = getroute["routes"][0]["geometry"]["coordinates"]
 
     foliummarkercoords = _to_folium(coords)
@@ -68,7 +68,7 @@ def quick_map(
                     coords,
                     osrm_profile,
                     engine,
-                    geojson = True)
+                    {"geojson" : True})
 
     routecoords = getroute["routes"][0]["geometry"]["coordinates"]
     foliumcoords = _to_folium(routecoords)
