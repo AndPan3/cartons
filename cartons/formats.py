@@ -1,6 +1,10 @@
 from .http import route
-from .helpers import Coordinates,_check_coords
-from shapely import to_wkt, to_wkb, to_geojson, to_ragged_array, LineString, simplify
+from .helpers import Coordinates, _check_coords
+
+from shapely.geometry import LineString, Point
+from shapely.ops import split as shapely_split
+from shapely import to_wkt, to_wkb, to_geojson, to_ragged_array
+
 import shapely
 import warnings
 
@@ -106,3 +110,36 @@ def intersects(routes):
     _check_coords(routes[0])
     _check_coords(routes[1])
     return bool(shapely.intersects(LineString(routes[0]), LineString(routes[1])))
+
+def distance(routes):
+    if len(routes) > 2:
+        warnings.warn("Only two routes are supported. Using the first two.", stacklevel=2)
+    if len(routes) < 2:
+        raise ValueError("You need to have at least 2 routes.")
+    _check_coords(routes[0])
+    _check_coords(routes[1])
+    return float(shapely.distance(LineString(routes[0]), LineString(routes[1])))
+
+def length(coords):
+    _check_coords(coords)
+    linestring = LineString(coords)
+    return shapely.length(linestring)
+
+def reverse(coords):
+    _check_coords(coords)
+    linestring = LineString(coords)
+    return shapely.reverse(linestring)
+
+def split(coords,splitter):
+    _check_coords(coords)
+    if splitter not in coords:
+        raise ValueError("Splitter must be a coord in coords")
+    else:
+        return shapely_split(LineString(coords),Point(splitter))
+
+def point(coord):
+    return Point(coord)
+
+def linestring(coords):
+    _check_coords(coords)
+    return LineString(coords)
