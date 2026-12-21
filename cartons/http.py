@@ -1,5 +1,6 @@
 import requests
 from .helpers import _check_coords
+import time
 def route(
     base_url: str,
     coords: list,
@@ -7,12 +8,12 @@ def route(
     engine: str = "osrm",
     options: dict | None = None
 ):
-        base_url = base_url.rstrip("/")
+        base_url = base_url.strip().rstrip("/")
         engine = engine.strip().lower()
         _check_coords(coords)
 
         if engine not in ("osrm", "valhalla"):
-                raise ValueError(f"Unsupported Engine or typo: {engine}")
+                raise ValueError(f"Cartons: Unsupported Engine or typo: {engine}")
         
         profile = profile.strip().lower()
 
@@ -31,9 +32,9 @@ def route(
         matrix = options.get("matrix",False)
 
         if trip and matrix:
-                raise ValueError("Trip and matrix are mutually exclusive.")
+                raise ValueError("Cartons: Trip and matrix are mutually exclusive.")
         if matrix and geojson:
-                raise ValueError("Matrices do not support GeoJSON.")
+                raise ValueError("Cartons: Matrices do not support GeoJSON.")
 
         if engine == "osrm":
                 service = "route"
@@ -87,7 +88,7 @@ def route(
         #dont check for profiles because people can add their profiles induvidually
         # Yo me like 2 weeks ago. WE ARE checking profiles (just if its a typo :pleading_face:)
 
-def request(method : str ,url : str , output: str = "raw", **kwargs):
+def request(method : str ,url : str, output: str = "raw", **kwargs):
         method = method.strip().upper()
         output = output.strip().lower()
         url = url.strip()
@@ -98,14 +99,12 @@ def request(method : str ,url : str , output: str = "raw", **kwargs):
                 "raw", "json", "text", "bytes", "status",
                 "url", "reason", "headers", "encoding", "croatia"
         ):
-                raise ValueError(f"Unsupported output: {output}")
-
+                raise ValueError(f"Cartons: Unsupported output: {output}")
         if output == "croatia":
-                response = "Yo Croatia!"
-                return response
-
+                return "Yo Croatia!"
         response = requests.request(method,url,**kwargs)
-        response.raise_for_status()
+        if output != "status":
+                response.raise_for_status()
         if output == "json":
                 response = response.json()
         if output == "text":
@@ -123,5 +122,102 @@ def request(method : str ,url : str , output: str = "raw", **kwargs):
         if output == "encoding":
                 response = response.encoding
         return response
-def geocode():
-        pass
+
+def _basic_geocode(base_url: str, location : str | tuple, user_agent : str, parse = False, timeout : int = 30, endpoint:str = "search",params: dict | None = None ):
+        base_url = base_url.strip().rstrip("/")
+        if isinstance(location, str):
+                location = location.strip()
+        endpoint = endpoint.strip().strip("/").lower()
+        user_agent = user_agent.strip()
+
+        base_url = base_url + "/" + endpoint
+
+        if location == "":
+                raise ValueError("Cartons: Location is not allowed to be blank")
+        
+        if params is None:
+                params = {
+                        "q": location,
+                        "format": "jsonv2",
+                        "limit": 1
+                }
+
+        if user_agent == "":
+                raise ValueError(f"Cartons: User Agent MUST be descriptive of your project by the standards of https://operations.osmfoundation.org/policies/nominatim/?utm_source=cartons_python_project ")
+        
+        headers = {
+                "User-Agent" : user_agent
+        }
+        if endpoint not in ("search", "reverse"):
+                raise ValueError(f"Cartons: endpoint {endpoint} must be search or reverse")
+        result = requests.get(base_url,params = params, headers = headers, timeout = timeout)
+        result.raise_for_status()
+        result = result.json()
+
+        if endpoint == "search":
+                if parse == False:
+                        return result
+                if parse == True:
+                        if not result:
+                                raise ValueError("Cartons: Geocoding result is empty")
+                        lat = float(result[0]["lat"])
+                        lon = float(result[0]["lon"])
+                        result = (lon,lat)
+                        return result
+        if endpoint == "reverse":
+                if parse == False:
+                        return result
+                if parse == True:
+                        if not result:
+                                raise ValueError("Cartons: Geocoding result is empty")
+                        readable_address = result["display_name"]
+                        addres_dictionary = result["address"]
+                        return readable_address, addres_dictionary
+
+def geocode(base_url : str, location : str, user_agent : str, parse = False, timeout: int = 30):
+        result = _basic_geocode(base_url,location,user_agent, parse, timeout = timeout,endpoint="search")
+        return result
+def reverse_geocode(base_url : str, coord : tuple, user_agent : str, parse = False, timeout: int = 30):
+        if not isinstance (coord,tuple):
+                raise ValueError("Cartons: Coords must be a Tuple.")
+        if len(coord) != 2:
+                raise ValueError("Cartons: Coord must contain exactly two values (lon, lat).")
+        params = {
+                "lon": coord[0],
+                "lat": coord[1],
+                "format": "jsonv2"
+        }
+        result = _basic_geocode(base_url, coord, user_agent, parse, timeout=timeout, endpoint="reverse", params=params)
+        return result
+def geocode_route(
+                requested_waypoints:list,
+
+                routing_base_url: str,
+                routing_profile: str,
+                routing_engine : str,
+                routing_options: dict,
+
+                geocoding_base_url : str,  
+                geocoding_user_agent : str, 
+                geocoding_timeout: int = 30,
+                geocoding_interval:float = 1.0,
+
+):
+
+        if len(requested_waypoints) < 2:
+                raise ValueError("Cartons: At least two waypoints are required.")
+
+        if geocoding_interval < 0:
+                raise ValueError("Cartons: Geocoding interval cannot be negative.")
+
+        geocoded_coords = []
+
+        for index, locations in enumerate(requested_waypoints):
+                new_coords = geocode(geocoding_base_url,locations,geocoding_user_agent,parse=True,timeout=geocoding_timeout)
+                geocoded_coords.append(new_coords)
+                if index != len(requested_waypoints) - 1:
+                        time.sleep(geocoding_interval)
+
+
+        route_result = route(routing_base_url,geocoded_coords,routing_profile,routing_engine,routing_options)
+        return route_result
