@@ -3,8 +3,8 @@ from .http import request
 from .display import map_route
 from .display import draw
 from .display import quick_map
-from .formats import line_string_route
-from .formats import geo_json_geometry
+from .formats import linestring_route
+from .formats import geojson_geometry
 from .formats import route_export
 from .formats import simplify
 from .formats import bounds
