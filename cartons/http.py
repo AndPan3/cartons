@@ -85,6 +85,43 @@ def route(
                 json_result = result.json()
                 return json_result
         #dont check for profiles because people can add their profiles induvidually
+        # Yo me like 2 weeks ago. WE ARE checking profiles (just if its a typo :pleading_face:)
 
+def request(method : str ,url : str , output: str = "raw", **kwargs):
+        method = method.strip().upper()
+        output = output.strip().lower()
+        url = url.strip()
+        if "timeout" not in kwargs:
+                kwargs["timeout"] = 30
+
+        if output not in (
+                "raw", "json", "text", "bytes", "status",
+                "url", "reason", "headers", "encoding", "croatia"
+        ):
+                raise ValueError(f"Unsupported output: {output}")
+
+        if output == "croatia":
+                response = "Yo Croatia!"
+                return response
+
+        response = requests.request(method,url,**kwargs)
+        response.raise_for_status()
+        if output == "json":
+                response = response.json()
+        if output == "text":
+                response = response.text
+        if output == "bytes":
+                response = response.content
+        if output == "status":
+                response = response.status_code
+        if output == "url":
+                response = response.url
+        if output == "reason":
+                response = response.reason
+        if output == "headers":
+                response = response.headers
+        if output == "encoding":
+                response = response.encoding
+        return response
 def geocode():
         pass
