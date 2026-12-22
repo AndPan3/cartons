@@ -1,90 +1,109 @@
-# cartons
-
-[![PyPI](https://img.shields.io/pypi/v/cartons)](https://pypi.org/project/cartons/)
-[![Python](https://img.shields.io/pypi/pyversions/cartons)](https://pypi.org/project/cartons/)
-[![License](https://img.shields.io/github/license/AndPan3/cartons)](https://github.com/AndPan3/cartons/blob/main/LICENSE)
-[![CI](https://github.com/AndPan3/cartons/actions/workflows/tests.yml/badge.svg)](https://github.com/AndPan3/cartons/actions/workflows/tests.yml)
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/logo-full.png" width="60%" alt="cartons logo">
+  <img src="https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/logo.svg" width="70%" alt="cartons.">
 </p>
+
+[![PyPI](https://img.shields.io/pypi/v/cartons)](https://pypi.org/project/cartons/) [![Python](https://img.shields.io/pypi/pyversions/cartons)](https://pypi.org/project/cartons/)
 
 **GIS, but yours and truthfully simple.**
 
-cartons is a Swiss Python library for routing with OSRM and Valhalla, drawing interactive Folium maps and working with route geometry in Shapely and GeoJSON.
+## What is cartons?
 
-[Documentation](otherfiles/documentation.md) · [Migration guide](otherfiles/documentation.md#migrating-from-20x) · [Roadmap](roadmap.md) · [PyPI](https://pypi.org/project/cartons/)
+cartons is an independent, open-source Swiss Python library that makes working with geographic data easier.
 
-> [!IMPORTANT]
-> This README and [documentation.md](otherfiles/documentation.md) describe an unreleased version of cartons. For cartons 2.0.3 (including 2.0.3.post1), please visit [PyPI](https://pypi.org/project/cartons/2.0.3.post1/) or the archived [README](https://github.com/AndPan3/cartons/blob/65f5f0d1f0a668032bf7522a70aad69eda2a2a46/README.md) and [documentation](https://github.com/AndPan3/cartons/blob/65f5f0d1f0a668032bf7522a70aad69eda2a2a46/otherfiles/documentation.md).
+It brings routing, geocoding, interactive maps, isochrones and geometry operations together in one Python package.
 
-## Get started
+Whether you want to calculate a route across Switzerland, find out how far you can travel in 15 minutes or simply draw a line between two coordinates, cartons can help you do that.
 
-Use Python 3.10 or newer. From the repository root, run
+You choose your servers, your data and how you want to work with them.
+
+cartons builds on [Folium](https://python-visualization.github.io/folium/), [Shapely](https://shapely.readthedocs.io/) and [Requests](https://requests.readthedocs.io/).
+
+## Installation
 
 ```bash
-python -m pip install -e .
+pip install cartons
 ```
 
-For the published release, use `python -m pip install cartons` instead.
+Requires Python 3.10 or newer.
 
-### Draw a map without a routing server
+For alternative installation methods, see the [installation guide](docs/installation.md).
 
-Every function takes **(longitude, latitude)** pairs. Here are Bern and Zürich.
+## Documentation
 
-```python
-import cartons
+Everything you need to get started with cartons can be found in the **[documentation](docs/main.md)**.
 
-coords = [(7.4442, 46.9469), (8.5417, 47.3769)]
-m = cartons.draw(coords)
-m.save("straight-line.html")
-```
+### Getting started
 
-Open the HTML file in a browser. You'll see a straight line between the two cities. The duck can fly that way. Your car probably can't.
+- [Introduction](docs/index.md)
+- [Documentation overview](docs/main.md)
+- [Installation](docs/installation.md)
+- [Quickstart](docs/quickstart.md)
+- [Coordinates](docs/coordinates.md)
+- [Examples](docs/examples.md)
+- [Migration guide](docs/migration.md)
+- [Frequently asked questions](docs/faq.md)
 
-### Follow the roads
+### API reference
 
-Use `quick_map()` with a routing server that covers your coordinates. Replace the example server address with yours. Map tiles and browser assets may still require an internet connection.
+| Category | Description |
+|---|---|
+| [Routing](docs/api/routing.md) | Routes, optimised trips and travel matrices |
+| [Geocoding](docs/api/geocoding.md) | Conversion between place names and coordinates |
+| [Isochrones](docs/api/isochrones.md) | Travel-time calculations |
+| [Visualisation](docs/api/visualisation.md) | Interactive maps, markers and polygons |
+| [Geometry](docs/api/geometry.md) | Spatial calculations and geometry operations |
+| [Formats and exports](docs/api/formats.md) | Geometry conversion and serialisation |
+| [HTTP](docs/api/http.md) | General-purpose HTTP requests |
 
-```python
-import cartons
+## A few facts about cartons
 
-coords = [(7.4442, 46.9469), (8.5417, 47.3769)]
-m = cartons.quick_map("http://localhost:5000", coords, "driving")
-m.save("road-route.html")
-```
+- cartons is developed in Switzerland. 🇨🇭
+- The official mascot is a mallard (*Anas platyrhynchos*).
+- cartons is always written with a lowercase "c", even at the beginning of a sentence.
+- The period in the wordmark is part of the design. The project's name is simply cartons.
 
-For Valhalla, change the server, profile and engine together.
+Why a duck?
 
-```python
-import cartons
+Because I like ducks.
 
-coords = [(7.4442, 46.9469), (8.5417, 47.3769)]
-m = cartons.quick_map("http://localhost:8002", coords, "auto", engine="valhalla")
-m.save("valhalla.html")
-```
+## Links
 
-## Choose a function
+### Project
 
-| I want to… | Use | Returns |
-|---|---|---|
-| Calculate distance, duration and geometry | `route()` | Server response as a dictionary |
-| Optimise the order of stops | `route(..., trip=True)` | Engine-specific trip response |
-| See a route immediately | `quick_map()` | Folium map |
-| Choose markers, line style and tiles | `map_route()` | Folium map |
-| Connect points in the supplied order | `draw()` | Folium map |
-| Work with a route in Shapely | `line_string_route()` | Shapely `LineString` |
-| Save a route geometry as JSON | `geo_json_geometry()` | GeoJSON string |
+- [GitHub repository](https://github.com/AndPan3/cartons)
+- [PyPI](https://pypi.org/project/cartons/)
+- [Releases](https://github.com/AndPan3/cartons/releases)
+- [Version history](https://pypi.org/project/cartons/#history)
+- [Roadmap](roadmap.md)
+- [Development branch](https://github.com/AndPan3/cartons/tree/cartons-dev)
+- [Issues](https://github.com/AndPan3/cartons/issues)
+- [Pull requests](https://github.com/AndPan3/cartons/pulls)
+- [GitHub Actions](https://github.com/AndPan3/cartons/actions)
+- [MIT licence](LICENSE)
 
-OSRM is the default. Valhalla also supports `costing_options` on routing and geometry calls. For optimised trips, OSRM returns to the start by default and Valhalla keeps the supplied endpoints. See [trip examples](otherfiles/documentation.md#optimise-waypoint-order) and the [response guide](otherfiles/documentation.md#read-the-response).
+### Branding
 
-## Project
+- [Branding guidelines](otherfiles/brand/branding.md)
+- [Brand assets](otherfiles/brand/)
+- [Full logo](https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/logo-full.png)
+- [Wordmark](https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/logo.svg)
+- [Favicon](https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/favicon.svg)
 
-- [Run the offline tests](otherfiles/documentation.md#testing-and-development)
-- [Map tiles and attribution](otherfiles/documentation.md#map-tiles-and-attribution)
-- [Branding and artwork credits](otherfiles/brand/branding.md) · [MIT licence](LICENSE)
-- [AI-readable overview](llms.txt) · [Full LLM notes](otherfiles/more-information/full-llms.txt)
+### Related projects
 
-Made in Switzerland. The mallard is intentional.
+- [OSRM](https://project-osrm.org/)
+- [Valhalla](https://valhalla.github.io/valhalla/)
+- [Nominatim](https://nominatim.org/)
+- [OpenStreetMap](https://www.openstreetmap.org/)
+- [MIERUNE](https://mierune.github.io/tiles/)
+- [Folium](https://python-visualization.github.io/folium/)
+- [Shapely](https://shapely.readthedocs.io/)
+- [Requests](https://requests.readthedocs.io/)
 
-<img src="https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/favicon.svg" width="64" alt="cartons brand symbol">
+---
+
+**Made in Switzerland. The mallard is intentional.**
+
+![cartons logo](https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/logo-full.png)
+
+[llms.txt](llms.txt) · [Full LLM documentation](otherfiles/more-information/full-llms.txt)
