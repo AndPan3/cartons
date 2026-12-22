@@ -87,7 +87,6 @@ def route(
                 return json_result
         #dont check for profiles because people can add their profiles induvidually
         # Yo me like 2 weeks ago. WE ARE checking profiles (just if its a typo :pleading_face:)
-
 def request(method : str ,url : str, output: str = "raw", **kwargs):
         method = method.strip().upper()
         output = output.strip().lower()
@@ -122,6 +121,36 @@ def request(method : str ,url : str, output: str = "raw", **kwargs):
         if output == "encoding":
                 response = response.encoding
         return response
+
+def isochrones(base_url :str ,coords : tuple,profile,minutes:list):
+        if len(coords) != 2:
+                raise ValueError("Cartons: Expected (lon, lat).")
+
+        if not minutes or any(m <= 0 for m in minutes):
+                raise ValueError("Cartons: Minutes must be positive.")
+
+        base_url = base_url.strip().rstrip("/") + "/isochrone"
+        payload = {
+                "locations": [{"lon": coords[0], "lat": coords[1]}],
+                "costing" : profile,
+                "contours" : [{"time" : m} for m in minutes],
+                "polygons": True
+        }
+        return request("post", base_url,"JSON",json=payload)
+
+def geocode_isochrones(
+                valhalla_base_url: str,
+                valhalla_profile :str,
+                valhalla_minutes :list,
+
+                nominatim_base_url : str,
+                location: str,
+                user_agent : str,
+                nominatim_timeout : int = 30
+):
+        geocode_result = geocode(nominatim_base_url,location,user_agent,True,timeout = nominatim_timeout)
+        isochrones_result = isochrones(valhalla_base_url,geocode_result,valhalla_profile,valhalla_minutes)
+        return isochrones_result
 
 def _basic_geocode(base_url: str, location : str | tuple, user_agent : str, parse = False, timeout : int = 30, endpoint:str = "search",params: dict | None = None ):
         base_url = base_url.strip().rstrip("/")
@@ -177,6 +206,7 @@ def _basic_geocode(base_url: str, location : str | tuple, user_agent : str, pars
 def geocode(base_url : str, location : str, user_agent : str, parse = False, timeout: int = 30):
         result = _basic_geocode(base_url,location,user_agent, parse, timeout = timeout,endpoint="search")
         return result
+
 def reverse_geocode(base_url : str, coord : tuple, user_agent : str, parse = False, timeout: int = 30):
         if not isinstance (coord,tuple):
                 raise ValueError("Cartons: Coords must be a Tuple.")

@@ -3,9 +3,18 @@ from .http import geocode
 from .http import reverse_geocode
 from .http import request
 from .http import geocode_route
+from .http import isochrones
+from .http import geocode_isochrones
+
 from .display import map_route
 from .display import draw
 from .display import quick_map
+from .display import map_geocode
+from .display import map_geocode_route
+from .display import map_geocode_isochrones
+from .display import map_isochrones
+
+
 from .formats import linestring_route
 from .formats import geojson_geometry
 from .formats import route_export
