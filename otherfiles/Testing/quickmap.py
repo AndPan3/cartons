@@ -1,7 +1,8 @@
 import unittest
 
+from support import BASE, ENGINES, GEOMETRY, POINTS, TILES, RoutingCase
+
 from cartons import quick_map
-from support import BASE, ENGINES, GEOMETRY, POINTS, RoutingCase
 
 
 class QuickMapTests(RoutingCase):
@@ -11,7 +12,7 @@ class QuickMapTests(RoutingCase):
                 kwargs = {} if engine == "osrm" else {"engine": engine}
                 result = quick_map(BASE, POINTS, profile, **kwargs)
                 self.check_request(engine, profile)
-                self.check_map(result, GEOMETRY, "red", 5, "tile.mierune.co.jp")
+                self.check_map(result, GEOMETRY, "red", 5, TILES)
 
     def test_invalid_longitude(self):
         with self.assertRaises(ValueError):

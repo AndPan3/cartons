@@ -5,8 +5,15 @@ import cartons
 
 class PublicAPI(unittest.TestCase):
     def test_package_exports(self):
-        for name in ("route", "draw", "quick_map", "map_route",
-                     "line_string_route", "geo_json_geometry"):
+        names = (
+            "route", "geocode_route", "geocode", "reverse_geocode", "request",
+            "isochrones", "geocode_isochrones", "map_route", "draw", "quick_map",
+            "map_geocode", "map_geocode_route", "map_isochrones",
+            "map_geocode_isochrones", "linestring_route", "geojson_geometry",
+            "route_export", "point", "linestring", "simplify", "bounds",
+            "centroid", "buffer", "intersects", "distance", "length", "reverse", "split",
+        )
+        for name in names:
             with self.subTest(name=name):
                 self.assertTrue(callable(getattr(cartons, name)))
 
