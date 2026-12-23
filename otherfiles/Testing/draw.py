@@ -1,8 +1,8 @@
 import unittest
 
-from cartons import draw
-from support import POINTS, RoutingCase
+from support import ATTRIBUTION, POINTS, TILES, RoutingCase
 
+from cartons import draw
 
 INVALID = (
     [],
@@ -30,15 +30,14 @@ class DrawTests(RoutingCase):
     def test_defaults_and_coordinate_order(self):
         points = list(POINTS)
         result = draw(points)
-        self.check_map(result, POINTS, "blue", 5, "tile.mierune.co.jp")
+        self.check_map(result, POINTS, "blue", 5, TILES)
         self.assertEqual(points, POINTS)
         self.send.assert_not_called()
 
     def test_custom_style_and_boundary_values(self):
         points = [[-180, -90], [180, 90]]
-        tiles = "https://tiles.invalid/{z}/{x}/{y}.png"
-        result = draw(points, color="red", weight=10, tiles=tiles, attribution="Test")
-        self.check_map(result, points, "red", 10, tiles)
+        result = draw(points, color="red", weight=10, tiles=TILES, attribution=ATTRIBUTION)
+        self.check_map(result, points, "red", 10, TILES)
 
     def test_invalid_coordinates(self):
         for points in INVALID:

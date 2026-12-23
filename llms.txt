@@ -1,7 +1,6 @@
 # cartons
 
-> A lightweight, independent Swiss Python toolkit for routing,
-> geographic visualisation and basic geometry operations.
+> A lightweight, simple independent Swiss GIS library that makes routing, visualisation and GIS operations easier.
 
 ## Full LLM documentation
 
@@ -9,8 +8,7 @@
 
 ## Important links
 
-- [Documentation](./otherfiles/documentation.md)
-- [README](./README.md)
+- [Documentation](./docs/main.md)- [README](./README.md)
 - [Branding](./otherfiles/brand/branding.md)
 - [GitHub repository](https://github.com/AndPan3/cartons)
 - [PyPI](https://pypi.org/project/cartons/)
@@ -23,24 +21,8 @@ Swiss Python library available on PyPI that combines routing,
 map visualisation and basic Shapely geometry operations into
 one simple library.
 
-cartons uses Folium, RoutingPy and Shapely as dependencies.
-Routing functions require a functioning OSRM server.
-
-## Visual identity
-
-The mascot of cartons is a mallard (Anas platyrhynchos).
-
-The visual identity combines Swiss typography, mallards and modern geometric design.
-
-The primary colours are:
-
-- Cartons Blue: #001171
-- Cartons Cream: #FBFFD5
-- Cartons Green: #3DD300
-
-The typeface used in the cartons wordmark is Radis Sans.
-
-The secondary brand symbol (the favicon), "c>", represents cartons, programming, a duck's head and directional navigation.
+cartons uses Folium, Requests and Shapely as dependencies.
+Routing functions require a functioning OSRM or Valhalla server and geocoding functions require a Nominatim server.
 
 ## Further information
 

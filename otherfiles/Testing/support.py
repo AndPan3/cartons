@@ -7,6 +7,8 @@ from urllib.parse import parse_qs, urlsplit
 import folium
 from requests import Response
 
+TILES = "https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp"
+ATTRIBUTION = "© MIERUNE"
 BASE = "https://routing.invalid"
 POINTS = [(8.54, 47.37), (7.58, 47.55), (8.3, 47.05), (7.94, 47.28)]
 GEOMETRY = [[8.541, 47.371], [8.1, 47.48], [7.58, 47.55],
@@ -20,6 +22,29 @@ def response(data, status=200):
     result.status_code = status
     result._content = json.dumps(data).encode()
     return result
+
+
+UA = "cartons-tests/1.0"
+CONTOURS = {
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "type": "Feature",
+            "properties": {"color": "#00aaff", "contour": minutes},
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [[[8.54 - delta, 47.36], [8.54 + delta, 47.36],
+                                 [8.54, 47.37 + delta], [8.54 - delta, 47.36]]],
+            },
+        }
+        for minutes, delta in ((5, 0.02), (10, 0.04))
+    ],
+}
+
+
+def lookup(index):
+    lon, lat = POINTS[index]
+    return response([{"lon": str(lon), "lat": str(lat)}])
 
 
 class RoutingCase(TestCase):

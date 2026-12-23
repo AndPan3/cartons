@@ -4,16 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cartons"
-version = "0.0.0.dev"
-description = "Simple OSRM routing and Folium map drawing toolkit"
+version = "3.0.0"
+description = "A lightweight, independent Swiss Python library for routing, geocoding, isochrones, interactive mapping and GIS operations."
 readme = "README.md"
 requires-python = ">=3.10"
 
-keywords = ["osrm", "routing", "maps", "folium", "geospatial", "shapely", "gis"]
-
+keywords = ["osrm", "valhalla", "nominatim", "routing", "geocoding", "isochrones", "maps", "folium", "geospatial", "shapely", "gis", "mallard"]
 dependencies = [
   "folium",
-  "shapely",
+  "shapely>=2.0",
   "requests"
 ]
 
@@ -28,7 +27,7 @@ classifiers = [
 Homepage = "https://github.com/AndPan3/cartons"
 Source = "https://github.com/AndPan3/cartons"
 Issues = "https://github.com/AndPan3/cartons/issues"
-Documentation = "https://github.com/AndPan3/cartons/blob/main/otherfiles/documentation.md"
+Documentation = "https://github.com/AndPan3/cartons/blob/main/docs/main.md"
 Branding = "https://github.com/AndPan3/cartons/blob/main/otherfiles/brand/branding.md"
 Roadmap = "https://github.com/AndPan3/cartons/blob/main/roadmap.md"
 "AI Documentation" = "https://raw.githubusercontent.com/AndPan3/cartons/main/llms.txt"

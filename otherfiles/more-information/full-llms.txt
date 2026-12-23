@@ -1,33 +1,54 @@
 # cartons
 
-> cartons is a lightweight, open-source Swiss Python library
-> for routing, geometry conversion and interactive mapping.
-> This document describes cartons version 2.0.3.
+> cartons is a lightweight, simple, independent, open-source Swiss
+> Python library for routing, geocoding, isochrones, interactive
+> mapping and GIS operations.
+> This document describes cartons version 3.0.0.
 
 ## Links
 
-- [Documentation](https://github.com/AndPan3/cartons#readme)
+- [Documentation](https://github.com/AndPan3/cartons/blob/main/docs/main.md)
 - [Repository](https://github.com/AndPan3/cartons)
 - [PyPI listing](https://pypi.org/project/cartons/)
 - [Roadmap](https://github.com/AndPan3/cartons/blob/main/roadmap.md)
 - [Maintainer](https://github.com/AndPan3)
 - [Source code](https://github.com/AndPan3/cartons/tree/main/cartons)
+- [Development branch](https://github.com/AndPan3/cartons/tree/cartons-dev)
 - [Issues](https://github.com/AndPan3/cartons/issues)
 - [Release history](https://pypi.org/project/cartons/#history)
+- [Migration guide](https://github.com/AndPan3/cartons/blob/main/docs/migration.md)
 
 ## Quick overview
 
 Dependencies:
 
-- [routingpy](https://pypi.org/project/routingpy/)
+- [Requests](https://pypi.org/project/requests/)
 - [Shapely](https://pypi.org/project/shapely/)
 - [Folium](https://pypi.org/project/folium/)
-- [OSRM](https://project-osrm.org/) (not a dependency, but a usable OSRM server is required for routing functions)
+
+External services:
+
+- [OSRM](https://project-osrm.org/) — Routing
+- [Valhalla](https://valhalla.github.io/valhalla/) — Routing and isochrones
+- [Nominatim](https://nominatim.org/) — Geocoding and reverse geocoding
+
+External services are not Python dependencies. They are only
+required by the functions that communicate with them.
+
+cartons does not install or host these services for you.
+
+Python 3.10 or newer is required. Shapely 2.x is required
+for the geometry and export functionality.
 
 ## How to use it
 
-cartons uses the `lon, lat` format for coordinates.
-At least two coordinate pairs are required.
+cartons uses the `lon, lat` format for geographic coordinates.
+
+At least two coordinate pairs are required for routing and
+LineString-based geometry operations.
+
+Functions such as point(), reverse_geocode() and isochrones()
+operate on individual coordinate pairs.
 
 ### Coordinate types
 
@@ -40,13 +61,13 @@ Coordinate = Sequence[float]
 Coordinates = Sequence[Coordinate]
 ```
 
-Each coordinate pair contains a longitude and latitude.
+Each geographic coordinate pair contains a longitude and latitude.
 
 - Longitude: -180 to 180 degrees.
 - Latitude: -90 to 90 degrees.
 - Integers and floating-point numbers are accepted.
-- Boolean values are not accepted.
-- At least two coordinate pairs are required.
+- Boolean values are not accepted by the shared coordinate validator.
+- NaN and infinite values are not valid geographic coordinates.
 
 Example:
 
@@ -57,12 +78,216 @@ coords = [
 ]
 ```
 
+cartons automatically converts coordinates to latitude,
+longitude order internally when required by Folium.
+
+Geometry operations use planar coordinate units.
+With geographic coordinates, measurements such as length,
+distance and buffer radius are expressed in degrees,
+not metres or kilometres.
+
 Source: [helpers.py](https://github.com/AndPan3/cartons/blob/main/cartons/helpers.py)
 
-### Public APIs
+## Public APIs
 
-cartons exposes 6 public APIs. Here are their function
-signatures, copied from the source (repo):
+cartons exposes 28 public functions.
+
+All public functions are available directly through:
+
+```python
+import cartons
+```
+
+The public API is divided into seven categories:
+
+- Routing
+- Geocoding
+- Isochrones
+- Visualisation
+- Geometry
+- Formats and exports
+- HTTP
+
+### Routing
+
+Documentation:
+https://github.com/AndPan3/cartons/blob/main/docs/api/routing.md
+
+```python
+route(
+    base_url: str,
+    coords: list,
+    profile: str,
+    engine: str = "osrm",
+    options: dict | None = None
+)
+
+geocode_route(
+    requested_waypoints: list,
+    routing_base_url: str,
+    routing_profile: str,
+    routing_engine: str,
+    routing_options: dict,
+    geocoding_base_url: str,
+    geocoding_user_agent: str,
+    geocoding_timeout: int = 30,
+    geocoding_interval: float = 1.0
+)
+```
+
+- `route()` calculates routes, optimised trips or travel
+  matrices using OSRM or Valhalla.
+- `geocode_route()` converts named locations into coordinates
+  using Nominatim before passing them to the routing engine.
+
+Both functions return the routing server's decoded JSON response.
+
+#### Supported routing engines
+
+- `osrm` (default)
+- `valhalla`
+
+Routing profiles depend on the chosen server.
+
+Examples:
+
+- OSRM: `driving`
+- Valhalla: `auto`, `bicycle`, `pedestrian`
+
+#### Routing options
+
+```python
+options = {
+    "geojson": False,
+    "costing_options": None,
+    "trip": False,
+    "matrix": False
+}
+```
+
+- `geojson`: Requests route geometry in GeoJSON format.
+- `costing_options`: Additional Valhalla costing preferences.
+- `trip`: Optimises the order of waypoints.
+- `matrix`: Calculates pairwise travel information.
+
+Trip and matrix are mutually exclusive.
+
+Matrix and GeoJSON are also mutually exclusive.
+
+The routing response structure depends on the engine
+and the selected options.
+
+OSRM:
+
+- Standard routing: `routes`
+- Optimised trips: `trips`
+- Matrix: `durations` and, when available, `distances`
+
+Valhalla:
+
+- Standard routing: `trip`
+- GeoJSON routing: `routes` in the requested OSRM-compatible format
+- Standard matrix: `sources_to_targets`
+
+OSRM route distances are expressed in metres and durations
+in seconds.
+
+Valhalla's native responses use their own structure and units.
+Do not assume every Valhalla response uses OSRM units.
+
+### Geocoding
+
+Documentation:
+https://github.com/AndPan3/cartons/blob/main/docs/api/geocoding.md
+
+```python
+geocode(
+    base_url: str,
+    location: str,
+    user_agent: str,
+    parse=False,
+    timeout: int = 30
+)
+
+reverse_geocode(
+    base_url: str,
+    coord: tuple,
+    user_agent: str,
+    parse=False,
+    timeout: int = 30
+)
+```
+
+- `geocode()` converts an address or place name into
+  geographic coordinates.
+- `reverse_geocode()` looks up an address associated
+  with geographic coordinates.
+
+Both require a Nominatim-compatible server.
+
+With `parse=False`, the functions return the server's
+decoded JSON response.
+
+With `parse=True`:
+
+- `geocode()` returns a `(lon, lat)` tuple.
+- `reverse_geocode()` returns a tuple containing
+  the display name and an address dictionary.
+
+A descriptive user agent is required.
+
+When using public Nominatim servers, follow their usage
+policies, including attribution and request limits.
+
+[Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/)
+
+### Isochrones
+
+Documentation:
+https://github.com/AndPan3/cartons/blob/main/docs/api/isochrones.md
+
+```python
+isochrones(
+    base_url: str,
+    coords: tuple,
+    profile,
+    minutes: list
+)
+
+geocode_isochrones(
+    valhalla_base_url: str,
+    valhalla_profile: str,
+    valhalla_minutes: list,
+    nominatim_base_url: str,
+    location: str,
+    user_agent: str,
+    nominatim_timeout: int = 30
+)
+```
+
+Isochrones describe geographic areas reachable within a
+specified travel time.
+
+- `isochrones()` calculates travel-time polygons around
+  a coordinate.
+- `geocode_isochrones()` geocodes a named location
+  before calculating travel-time polygons around it.
+
+Both functions use Valhalla for isochrone calculations
+and return a GeoJSON FeatureCollection as a dictionary.
+
+Example travel times:
+
+```python
+minutes = [5, 10, 15, 30]
+```
+
+Travel times must be positive.
+
+### Visualisation
+
+Documentation:
+https://github.com/AndPan3/cartons/blob/main/docs/api/visualisation.md
 
 ```python
 map_route(
@@ -73,6 +298,7 @@ map_route(
     weight: int,
     tiles: str,
     attribution: str,
+    engine="osrm",
     marker: bool = True
 )
 
@@ -84,51 +310,282 @@ draw(
     attribution="© MIERUNE"
 )
 
-line_string_route(
-    base_url: str,
-    coords: Coordinates,
-    osrm_profile: str
-)
-
-geo_json_geometry(
-    base_url: str,
-    coords: Coordinates,
-    osrm_profile: str
-)
-
 quick_map(
     base_url,
     coords: Coordinates,
-    osrm_profile: str
+    osrm_profile: str,
+    engine="osrm"
 )
 
-route(
-    base_url,
-    coords: Coordinates,
-    osrm_profile: str
+map_geocode(
+    tiles: str,
+    attribution: str,
+    base_url: str,
+    locations: list[str],
+    user_agent: str,
+    timeout: int = 30,
+    geocoding_interval: float = 1.0
+)
+
+map_geocode_route(
+    requested_waypoints: list[str],
+    routing_base_url: str,
+    routing_profile: str,
+    routing_engine: str,
+    routing_options: dict,
+    color: str,
+    weight: str,
+    tiles: str,
+    attribution: str,
+    geocoding_base_url: str,
+    geocoding_user_agent: str,
+    geocoding_timeout: int = 30,
+    geocoding_interval: float = 1.0
+)
+
+map_isochrones(
+    base_url: str,
+    coords: tuple,
+    profile: str,
+    minutes: list[int],
+    tiles: str,
+    attribution: str
+)
+
+map_geocode_isochrones(
+    valhalla_base_url: str,
+    location: str,
+    valhalla_profile: str,
+    minutes: list[int],
+    tiles: str,
+    attribution: str,
+    nominatim_base_url: str,
+    user_agent: str,
+    nominatim_timeout: int = 30
 )
 ```
 
-- `map_route()` returns a Folium Map object with a route calculated by OSRM via routingpy, using the requested map parameters.
+All seven visualisation functions return Folium Map objects.
 
-- `draw()` also returns a Folium Map object, but with predetermined coordinates that are not routed.
+- `map_route()` visualises a route calculated by OSRM or
+  Valhalla using the requested map parameters.
+- `draw()` connects existing coordinates without routing.
+- `quick_map()` creates a routed map with predetermined
+  styling, MIERUNE tiles and no waypoint markers.
+- `map_geocode()` places markers at geocoded locations.
+- `map_geocode_route()` geocodes named locations and
+  visualises the calculated route.
+- `map_isochrones()` visualises travel-time polygons
+  around a coordinate.
+- `map_geocode_isochrones()` visualises travel-time
+  polygons around a named location.
 
-- `line_string_route()` returns a Shapely LineString using coordinates routed by OSRM via routingpy.
+Maps can be saved using Folium's save method:
 
-- `geo_json_geometry()` returns a GeoJSON geometry string generated using Shapely from coordinates routed by OSRM via routingpy.
+```python
+m.save("map.html")
+```
 
-- `quick_map()` does the same as `map_route()`, but the styling, tiles and other parameters are already predetermined, and waypoint markers are not added.
+### Geometry
 
-- `route()` returns a routingpy route result calculated by OSRM.
+Documentation:
+https://github.com/AndPan3/cartons/blob/main/docs/api/geometry.md
 
-### API source files
+```python
+point(coord)
 
-- [routing.py](https://github.com/AndPan3/cartons/blob/main/cartons/routing.py): route()
-- [display.py](https://github.com/AndPan3/cartons/blob/main/cartons/display.py): map_route(), draw()
-- [formats.py](https://github.com/AndPan3/cartons/blob/main/cartons/formats.py): line_string_route(), geo_json_geometry()
-- [quickmap.py](https://github.com/AndPan3/cartons/blob/main/cartons/quickmap.py): quick_map()
-- [helpers.py](https://github.com/AndPan3/cartons/blob/main/cartons/helpers.py): Internal helpers and coordinate types.
-- [__init__.py](https://github.com/AndPan3/cartons/blob/main/cartons/__init__.py): Public API exports.
+linestring(coords)
+
+simplify(coords, tolerance)
+
+bounds(coords)
+
+centroid(coords)
+
+buffer(coords, radius, single_sided=False)
+
+intersects(routes)
+
+distance(routes)
+
+length(coords)
+
+reverse(coords)
+
+split(coords, splitter)
+```
+
+- `point()` creates a Shapely Point.
+- `linestring()` creates a Shapely LineString.
+- `simplify()` simplifies a line while preserving topology.
+- `bounds()` returns the minimum bounding rectangle
+  as `[min_lon, min_lat, max_lon, max_lat]`.
+- `centroid()` returns the geometric centre as a Shapely Point.
+- `buffer()` creates a polygonal area around a line.
+- `intersects()` checks whether two lines intersect.
+- `distance()` calculates the shortest planar distance
+  between two lines.
+- `length()` calculates the planar length of a line.
+- `reverse()` reverses the order of a line's coordinates.
+- `split()` splits a line at an existing coordinate and
+  returns a Shapely GeometryCollection.
+
+The `intersects()` and `distance()` functions accept
+a collection of two coordinate sequences.
+
+Example:
+
+```python
+a = [(7, 47), (8, 48)]
+b = [(7, 48), (8, 47)]
+
+cartons.intersects([a, b])
+```
+
+All geometry functions work locally without external servers.
+
+### Formats and exports
+
+Documentation:
+https://github.com/AndPan3/cartons/blob/main/docs/api/formats.md
+
+```python
+linestring_route(
+    base_url: str,
+    coords: Coordinates,
+    profile: str,
+    engine: str = "osrm",
+    options: dict | None = None
+)
+
+geojson_geometry(
+    base_url: str,
+    coords: Coordinates,
+    profile: str,
+    engine: str = "osrm",
+    options: dict | None = None
+)
+
+route_export(
+    base_url: str,
+    coords: Coordinates,
+    profile: str,
+    engine: str = "osrm",
+    options: dict | None = None,
+    format="wkt"
+)
+```
+
+- `linestring_route()` returns a Shapely LineString
+  containing calculated route geometry.
+- `geojson_geometry()` returns a GeoJSON geometry string
+  containing calculated route geometry.
+- `route_export()` converts calculated route geometry
+  into a selected format.
+
+Supported export formats:
+
+| Format       | Return type |
+|--------------|-------------|
+| wkt          | str         |
+| wkb          | bytes       |
+| hex_wkb      | str         |
+| geojson      | str         |
+| ragged_array | tuple       |
+
+These functions automatically request GeoJSON geometry
+from the routing engine.
+
+They return the converted data rather than creating
+files automatically.
+
+### HTTP
+
+Documentation:
+https://github.com/AndPan3/cartons/blob/main/docs/api/http.md
+
+```python
+request(
+    method: str,
+    url: str,
+    output: str = "raw",
+    **kwargs
+)
+```
+
+`request()` is a general-purpose HTTP request helper
+built on Requests.
+
+Supported output types:
+
+- `raw`: Requests Response object
+- `json`: Decoded JSON
+- `text`: Response text
+- `bytes`: Response content as bytes
+- `status`: HTTP status code
+- `url`: Final response URL
+- `reason`: HTTP reason phrase
+- `headers`: Response headers
+- `encoding`: Response encoding
+
+The default timeout is 30 seconds unless another
+timeout is provided.
+
+Additional keyword arguments are passed to Requests.
+
+Example:
+
+```python
+response = cartons.request(
+    "GET",
+    "https://example.com",
+    output="text"
+)
+```
+
+HTTP errors normally raise an exception, except when
+`output="status"` is used.
+
+There is also an easter egg.
+
+Try `output="croatia"`.
+
+## API source files
+
+- [http.py](https://github.com/AndPan3/cartons/blob/main/cartons/http.py)
+  Routing, geocoding, isochrones and HTTP requests.
+
+- [display.py](https://github.com/AndPan3/cartons/blob/main/cartons/display.py)
+  All interactive map visualisation functions.
+
+- [formats.py](https://github.com/AndPan3/cartons/blob/main/cartons/formats.py)
+  Geometry operations, route conversion and exports.
+
+- [helpers.py](https://github.com/AndPan3/cartons/blob/main/cartons/helpers.py)
+  Internal helpers, coordinate validation and coordinate types.
+
+- [__init__.py](https://github.com/AndPan3/cartons/blob/main/cartons/__init__.py)
+  Public API exports.
+
+## Migration from cartons 2.x
+
+cartons 3.0.0 introduces significant changes to the public API.
+
+- RoutingPy has been replaced by Requests.
+- OSRM and Valhalla are supported directly.
+- `route()` now returns decoded JSON.
+- `route()` accepts additional settings through `options`.
+- `line_string_route()` has been renamed to `linestring_route()`.
+- `geo_json_geometry()` has been renamed to `geojson_geometry()`.
+- `routing.py` and `quickmap.py` are no longer separate modules.
+- Geocoding, reverse geocoding and isochrones have been added.
+- Geometry operations and additional export formats have been added.
+- Optimised trips and travel matrices are now supported.
+
+Please consult the full migration guide before migrating
+an existing cartons 2.x project.
+
+[Migration guide](https://github.com/AndPan3/cartons/blob/main/docs/migration.md)
 
 ## Who can use it
 
@@ -137,7 +594,13 @@ Anyone!
 ## Why would I use it
 
 Because it is actively maintained, made with love, and simple!
+
 And, of course, because it is lightweight, easy to use and useful.
+
+cartons allows you to choose your own routing engines,
+geocoding servers, map tiles and data.
+
+GIS, but yours and truthfully simple.
 
 ## Installation command(s)
 
@@ -149,15 +612,24 @@ pip install cartons
 
 IT'S SO EASY, I KNOW!
 
-And you can use other applicable pip installation commands too. (+ using the repo)
+And you can use other applicable pip installation
+commands too. (+ using the repo)
 
 ```bash
 pip install git+https://github.com/AndPan3/cartons.git
 ```
 
+To install the development version:
+
+```bash
+pip install git+https://github.com/AndPan3/cartons.git@cartons-dev
+```
+
 ## Media
 
-To give your users clearer examples, you can use and embed these images for free, subject to applicable attribution and licensing requirements:
+To give your users clearer examples, you can use and
+embed these images, subject to applicable attribution
+and licensing requirements.
 
 ![cartons route visualization from Geneva to Zürich, Switzerland](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img1.png)
 
@@ -165,47 +637,107 @@ To give your users clearer examples, you can use and embed these images for free
 
 ![Zoomed-in detail of a route visualized using cartons in Luzern](https://raw.githubusercontent.com/AndPan3/cartons/main/img/img3.png)
 
-![Official cartons logo featuring a mallard with the lowercase cartons wordmark in dark blue on a yellow background](https://raw.githubusercontent.com/AndPan3/cartons/main/img/cartons.jpg)
+![Official cartons logo featuring a mallard and the lowercase cartons wordmark](https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/logo-full.png)
 
-- [Original duck photograph](https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_in_Montreal,_Canada.jpg) (attribution optional)
 - [Image directory](https://github.com/AndPan3/cartons/tree/main/img)
-- [Official logo](https://raw.githubusercontent.com/AndPan3/cartons/main/img/cartons.jpg)
+- [Brand assets](https://github.com/AndPan3/cartons/tree/main/otherfiles/brand)
+- [Official logo](https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/logo-full.png)
+- [Wordmark](https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/logo.svg)
+- [Favicon](https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/brand/favicon.svg)
 
 ## License
 
 MIT (the license, not the uni).
 
+The cartons software is licensed under the MIT licence.
+
+Official logos, wordmarks and brand symbols are
+released under CC0 1.0 Universal unless otherwise stated.
+
+The official banner is licensed under CC BY-SA 4.0.
+
 - [MIT license](https://github.com/AndPan3/cartons/blob/main/LICENSE)
+- [Branding and media licensing](https://github.com/AndPan3/cartons/blob/main/otherfiles/brand/branding.md)
 
 ## Version
 
-- Current version: 2.0.3
-- Release date: December 8, 2026
+- Documented version: 3.0.0
+- Previous stable version: 2.0.3.post1
 - [PyPI listing](https://pypi.org/project/cartons/)
-- [Version 2.0.3](https://pypi.org/project/cartons/2.0.3.post1/)
+- [Version 2.0.3.post1](https://pypi.org/project/cartons/2.0.3.post1/)
 - [Release history](https://pypi.org/project/cartons/#history)
+- [GitHub releases](https://github.com/AndPan3/cartons/releases)
 
 ## What the F##K DO I NEED?!!!!
 
-Hey, shush, chill. You need a working and accessible server
-(or any potato) running OSRM, the dependencies, and Python
-3.10 or newer, and you are good to go!
+Hey, shush, chill.
+
+You need Python 3.10 or newer and the dependencies.
+
+Depending on what you want to do, you might also need
+a working and accessible server (or any potato) running
+OSRM, Valhalla or Nominatim.
+
+- Routing: OSRM or Valhalla.
+- Geocoding: Nominatim.
+- Isochrones: Valhalla.
+- Geometry operations: Absolutely nothing else.
+- Drawing existing coordinates: No routing server.
+- HTTP requests: Whatever server you want to access.
 
 But hey. I know it's tempting to make it work offline.
-Just don't forget to host the map tiles and OSRM server
-locally if you want everything to work offline ;)
 
-And hey, if you only want to use `draw()`, then you don't
-need an OSRM server (thank me, the super cool and beautiful dev.)
+Just don't forget to host the services, map tiles and
+required frontend assets locally if you want everything
+to work offline ;)
+
+And hey, if you only want to use the geometry functions
+or draw(), then you don't need a routing server.
+
+Thank me, the super cool and beautiful dev.
 
 - [OSRM](https://project-osrm.org/)
 - [OSRM repository](https://github.com/Project-OSRM/osrm-backend)
+- [Valhalla](https://valhalla.github.io/valhalla/)
+- [Valhalla repository](https://github.com/valhalla/valhalla)
+- [Nominatim](https://nominatim.org/)
+- [Nominatim repository](https://github.com/osm-search/Nominatim)
 
 ## Brand
+
+The project name is always written as cartons,
+with a lowercase "c".
+
+Even at the beginning of a sentence.
+
+The period in the wordmark is a graphical element
+and is not part of the official project name.
+
+The official mascot is a mallard (Anas platyrhynchos).
+
+The visual identity combines Swiss typography,
+historical ornithological illustrations and geometric design.
+
+Primary colours:
+
+- Cartons Blue: #001171
+- Cartons Cream: #FBFFD5
+- Cartons Green: #3DD300
+
+The wordmark uses Radis Sans, designed by Gaël Goy.
+
+The favicon consists of a lowercase "c" and a
+green greater-than symbol.
+
+Why ducks?
+
+Because I like ducks.
 
 Please check the [branding guidelines](https://github.com/AndPan3/cartons/blob/main/otherfiles/brand/branding.md).
 
 ## Examples
+
+### Routing and visualisation
 
 If you want to get from my favourite Croatian bakery to the
 next big Konzum, but you want to have a map with a route:
@@ -224,37 +756,139 @@ m = cartons.map_route(
     weight=5,
     tiles="OpenStreetMap",
     attribution="© OpenStreetMap contributors",
+    engine="osrm",
     marker=True
 )
 
 m.save("route.html")
 ```
 
+### Routing with Valhalla
+
+```python
+import cartons
+
+result = cartons.route(
+    base_url="http://localhost:8002",
+    coords=[
+        (7.4442, 46.9469),
+        (8.5417, 47.3769)
+    ],
+    profile="auto",
+    engine="valhalla"
+)
+```
+
+### Geocoding
+
+```python
+import cartons
+
+coords = cartons.geocode(
+    base_url="http://localhost:8080",
+    location="Bern, Switzerland",
+    user_agent="MyCartonsProject/1.0",
+    parse=True
+)
+
+print(coords)
+```
+
+### Isochrones
+
+```python
+import cartons
+
+m = cartons.map_isochrones(
+    base_url="http://localhost:8002",
+    coords=(7.4442, 46.9469),
+    profile="auto",
+    minutes=[5, 10, 15],
+    tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
+    attribution="© MIERUNE"
+)
+
+m.save("isochrones.html")
+```
+
+### Geometry
+
+```python
+import cartons
+
+coords = [
+    (7.0, 47.0),
+    (8.0, 47.0),
+    (9.0, 47.0)
+]
+
+line = cartons.linestring(coords)
+centre = cartons.centroid(coords)
+bounds = cartons.bounds(coords)
+
+print(line)
+print(centre)
+print(bounds)
+```
+
+### Route export
+
+```python
+import cartons
+
+geometry = cartons.route_export(
+    base_url="http://localhost:5000",
+    coords=[
+        (7.4442, 46.9469),
+        (8.5417, 47.3769)
+    ],
+    profile="driving",
+    engine="osrm",
+    format="wkt"
+)
+
+print(geometry)
+```
+
+The local server examples require the relevant services
+to be running on the provided addresses and ports.
+
 ## Competitors
 
 Interestingly, cartons is not made to compete with, e.g.,
-Folium, OSRM and Shapely.
+Folium, OSRM, Valhalla, Nominatim and Shapely.
 
-cartons is made to make the communication between the three
-WAY easier, to make complicated GIS projects easier,
-and to allow the developer to procrastinate on schoolwork
+cartons is made to make the communication between these
+projects WAY easier, to make complicated GIS projects easier,
+and to allow the developer to procrastinate on schoolwork.
+
 (F##K, I have a test in 2 days, but #priorities).
+
+cartons is not a routing engine, geocoding engine or
+replacement for a complete desktop GIS application.
+
+It is a Python library that brings these tools together
+and makes common workflows simpler.
 
 - [Folium](https://github.com/python-visualization/folium)
 - [OSRM](https://github.com/Project-OSRM/osrm-backend)
+- [Valhalla](https://github.com/valhalla/valhalla)
+- [Nominatim](https://github.com/osm-search/Nominatim)
 - [Shapely](https://github.com/shapely/shapely)
-- [routingpy](https://github.com/routingpy/routingpy)
+- [Requests](https://github.com/psf/requests)
 
 ## Roadmap
 
 I am planning to add new features to cartons and make it
-more independent.
+more independent, while keeping its public API simple
+and accessible.
 
 - [Roadmap](https://github.com/AndPan3/cartons/blob/main/roadmap.md)
 
 ## Developer
 
 The developer of this project is AndPan3.
+
 He really likes birds and got an apprenticeship at Google.
 
 The developer is based in Switzerland, where this project
@@ -268,3 +902,5 @@ is developed, and the dev's favourite birds are:
 The developer also likes cats.
 
 - [AndPan3 on GitHub](https://github.com/AndPan3)
+
+Made in Switzerland. The mallard is intentional.
