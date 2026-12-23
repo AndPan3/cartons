@@ -123,6 +123,7 @@ def request(method : str ,url : str, output: str = "raw", **kwargs):
         return response
 
 def isochrones(base_url :str ,coords : tuple,profile,minutes:list):
+        _check_coords([coords], y=False)
         if len(coords) != 2:
                 raise ValueError("Cartons: Expected (lon, lat).")
 
@@ -208,6 +209,7 @@ def geocode(base_url : str, location : str, user_agent : str, parse = False, tim
         return result
 
 def reverse_geocode(base_url : str, coord : tuple, user_agent : str, parse = False, timeout: int = 30):
+        _check_coords([coord], y=False)
         if not isinstance (coord,tuple):
                 raise ValueError("Cartons: Coords must be a Tuple.")
         if len(coord) != 2:

@@ -10,10 +10,13 @@ def _markers(marker: bool, foliumcoords, m):
             folium.Marker(location=coordinates).add_to(m)
 
     
-def _check_coords(coords):
-    if len (coords)<2:
-        raise ValueError("At least 2 coordinates are required.")
-
+def _check_coords(coords, y = True):
+    if y == True:
+        if len (coords)<2:
+            raise ValueError("At least 2 coordinates are required.")
+    if y == False:
+        if len (coords) != 1:
+            raise ValueError("Only 1 coordinate.")
     for lon, lat in coords:
         if lat is True or lat is False:
             raise ValueError("Latitude and Longitude must be numeric values.")
