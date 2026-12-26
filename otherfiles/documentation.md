@@ -3,7 +3,7 @@
 [README](../README.md) · [Migration from 2.0.x](#migrating-from-20x) · [Routing](#routing) · [Trips](#optimise-waypoint-order) · [Maps](#maps) · [Geometry](#geometry) · [Tests](#testing-and-development)
 
 > [!IMPORTANT]
-> This documentation and the [README](../README.md) describe an unreleased version of cartons. For cartons 2.0.3 (including 2.0.3.post1), please visit [PyPI](https://pypi.org/project/cartons/2.0.3.post1/) or the archived [README](https://github.com/AndPan3/cartons/blob/65f5f0d1f0a668032bf7522a70aad69eda2a2a46/README.md) and [documentation](https://github.com/AndPan3/cartons/blob/65f5f0d1f0a668032bf7522a70aad69eda2a2a46/otherfiles/documentation.md).
+> This page was written during earlier development and is retained for historical context. For the current API and examples, see the [cartons 3.1.0 documentation](../docs/main.md). For cartons 2.0.3 (including 2.0.3.post1), please visit [PyPI](https://pypi.org/project/cartons/2.0.3.post1/) or the archived [README](https://github.com/AndPan3/cartons/blob/65f5f0d1f0a668032bf7522a70aad69eda2a2a46/README.md) and [documentation](https://github.com/AndPan3/cartons/blob/65f5f0d1f0a668032bf7522a70aad69eda2a2a46/otherfiles/documentation.md).
 
 ## Installation
 
@@ -307,7 +307,7 @@ OSRM receives coordinates in the URL, which may appear in server logs. Valhalla 
 
 ## Testing and development
 
-The [CI workflow](../.github/workflows/tests.yml) installs the checkout on Python 3.12 and runs six scripts on pushes and pull requests. After installation, run the same scripts from the repository root.
+The [CI workflow](../.github/workflows/tests.yml) installs the checkout on Python 3.12 and runs nine scripts on pushes and pull requests. After installation, run the same scripts from the repository root.
 
 ```bash
 python otherfiles/Testing/imports.py
@@ -315,10 +315,13 @@ python otherfiles/Testing/route.py
 python otherfiles/Testing/map_route.py
 python otherfiles/Testing/quickmap.py
 python otherfiles/Testing/draw.py
+python otherfiles/Testing/snap.py
+python otherfiles/Testing/markers.py
+python otherfiles/Testing/merge.py
 python otherfiles/Testing/formats.py
 ```
 
-Tests use Python's `unittest` and intercept Requests at `Session.send`. They inspect prepared URLs and JSON payloads, exercise error handling and render real Folium HTML and Shapely geometries. They run without a live router. Verify server-specific profiles, snapping and optimisation separately with your own data.
+Tests use Python's `unittest` and intercept Requests at `Session.send`. They inspect prepared URLs and JSON payloads, exercise error handling, verify tooltips and merged map layers, and render real Folium HTML and Shapely geometries. They run without a live router. Verify server-specific profiles, snapping and optimisation separately with your own data.
 
 ## Contributing and releases
 

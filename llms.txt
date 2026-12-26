@@ -19,8 +19,8 @@
 
 cartons (always written with a lowercase "c") is an independent
 Swiss Python library available on PyPI that combines routing,
-map visualisation and basic Shapely geometry operations into
-one simple library.
+road snapping, map visualisation and basic Shapely geometry operations into
+one simple library. The 3.1.0 API has 31 public functions, including snap(), markers() and merge().
 
 cartons uses Folium, Requests and Shapely as dependencies.
 Routing functions require a functioning OSRM or Valhalla server and geocoding functions require a Nominatim server.

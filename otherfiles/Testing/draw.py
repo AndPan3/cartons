@@ -39,6 +39,13 @@ class DrawTests(RoutingCase):
         result = draw(points, color="red", weight=10, tiles=TILES, attribution=ATTRIBUTION)
         self.check_map(result, points, "red", 10, TILES)
 
+    def test_tooltip(self):
+        labelled = draw(POINTS, tooltip="Existing path")
+        self.assertIn("Existing path", labelled.get_root().render())
+        unlabelled = draw(POINTS, tooltip="")
+        self.assertNotIn(".bindTooltip(", unlabelled.get_root().render())
+        self.send.assert_not_called()
+
     def test_invalid_coordinates(self):
         for points in INVALID:
             with self.subTest(points=points), self.assertRaises(ValueError):

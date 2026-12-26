@@ -2,7 +2,7 @@
 
 [Documentation](main.md) · [Installation](installation.md) · [Server guide](quickstart.md#servers) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
-Each example runs on its own with the [3.0.0 development version](installation.md#install-from-github). For a first try without a server, jump to [Geometry](#geometry).
+Each example runs on its own with the [3.1.0 development version](installation.md#install-from-github). For a first try without a server, jump to [Geometry](#geometry).
 
 The routing examples assume OSRM on port 5000 and Valhalla on port 8002 with Swiss road data. Replace the URLs if your services run elsewhere. Open the saved HTML files in your browser to view the maps.
 
@@ -22,11 +22,12 @@ m = cartons.map_route(
     tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
     attribution="© MIERUNE · © OpenMapTiles · © OpenStreetMap contributors",
     marker=True,
+    tooltip="Bern → Zürich",
 )
 m.save("route.html")
 ```
 
-Set `marker=False` to keep only the route line. Check the [MIERUNE tile credits](https://mierune.github.io/tiles/) and your routing provider's requirements before publishing.
+Set `marker=False` to keep only the route line. Hover over the line to see its tooltip. Check the [MIERUNE tile credits](https://mierune.github.io/tiles/) and your routing provider's requirements before publishing.
 
 ## map_isochrones
 
@@ -66,6 +67,67 @@ print(road["geometry"]["coordinates"][:3])
 ```
 
 For optimised trips and matrices, check [which response key to use](migration.md#choose-the-right-key).
+
+## snap
+
+Find the nearest routable road for two points using Valhalla. Each result contains candidate edges and their snapped coordinates.
+
+```python
+import cartons
+
+results = cartons.snap(
+    "http://localhost:8002",
+    [(7.9435, 47.2875), (8.0450, 47.3925)],
+    "auto",
+)
+for result in results:
+    if result["edges"]:
+        edge = result["edges"][0]
+        print(edge["correlated_lon"], edge["correlated_lat"])
+```
+
+For OSRM, pass its base URL, the driving profile and `engine="osrm"`. The [snap reference](api/routing.md#snap) explains the different response structures.
+
+## markers
+
+Display two locations without a geocoding or routing server. The strings correspond to the coordinates in the same order.
+
+```python
+import cartons
+
+m = cartons.markers(
+    [(7.4442, 46.9469), (8.5417, 47.3769)],
+    ["Bern", "Zürich"],
+)
+m.save("markers.html")
+```
+
+## merge
+
+Combine a routed line, a travel-time area and markers in a single map. Hover over the line, polygons and markers to identify each feature.
+
+```python
+import cartons
+
+bern = (7.4442, 46.9469)
+zurich = (8.5417, 47.3769)
+route = cartons.quick_map(
+    "http://localhost:5000", [bern, zurich], "driving",
+    tooltip="Bern → Zürich",
+)
+iso = cartons.map_isochrones(
+    "http://localhost:8002", bern, "auto", [5, 10, 15],
+    "OpenStreetMap", "© OpenStreetMap contributors",
+)
+stops = cartons.markers([bern, zurich], ["Bern", "Zürich"])
+
+m = cartons.merge(
+    [route, iso, stops],
+    tiles="OpenStreetMap",
+    attr="© OpenStreetMap contributors",
+)
+m.save("combined.html")
+```
 
 ## geocode
 
