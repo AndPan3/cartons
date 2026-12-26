@@ -9,11 +9,12 @@ description = "A lightweight, independent Swiss Python library for routing, geoc
 readme = "README.md"
 requires-python = ">=3.10"
 
-keywords = ["osrm", "valhalla", "nominatim", "routing", "geocoding", "isochrones", "maps", "folium", "geospatial", "shapely", "gis", "mallard"]
+keywords = ["osrm", "valhalla", "nominatim", "routing", "geocoding", "isochrones", "maps", "folium", "geospatial", "shapely", "gis", "mallard", "osm", "openstreetmap", "overpass"]
 dependencies = [
   "folium",
   "shapely>=2.0",
-  "requests"
+  "requests",
+  "osm2geojson"
 ]
 
 classifiers = [

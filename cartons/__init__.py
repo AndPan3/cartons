@@ -32,4 +32,9 @@ from .formats import split
 from .formats import point
 from .formats import linestring
 
+from .osm import osm_bbox
+from .osm import osm_coords
+from .osm import osm_radius
+from .osm import osm_geojson
+
 # questions? check our reddit community out at https://www.reddit.com/r/cartonspython/
