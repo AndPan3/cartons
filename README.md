@@ -10,7 +10,7 @@
 
 cartons is an independent, open-source Swiss Python library that makes working with geographic data easier.
 
-It brings routing, geocoding, interactive maps, isochrones and geometry operations together in one Python package.
+It brings routing, road snapping, geocoding, interactive maps, isochrones and geometry operations together in one Python package.
 
 Whether you want to calculate a route across Switzerland, find out how far you can travel in 15 minutes or simply draw a line between two coordinates, cartons can help you do that.
 
@@ -47,10 +47,10 @@ Everything you need to get started with cartons can be found in the **[documenta
 
 | Category | Description |
 |---|---|
-| [Routing](docs/api/routing.md) | Routes, optimised trips and travel matrices |
+| [Routing](docs/api/routing.md) | Routes, optimised trips, travel matrices and road snapping |
 | [Geocoding](docs/api/geocoding.md) | Conversion between place names and coordinates |
 | [Isochrones](docs/api/isochrones.md) | Travel-time calculations |
-| [Visualisation](docs/api/visualisation.md) | Interactive maps, markers and polygons |
+| [Visualisation](docs/api/visualisation.md) | Interactive maps, labelled markers, polygons and map merging |
 | [Geometry](docs/api/geometry.md) | Spatial calculations and geometry operations |
 | [Formats and exports](docs/api/formats.md) | Geometry conversion and serialisation |
 | [HTTP](docs/api/http.md) | General-purpose HTTP requests |

@@ -89,3 +89,13 @@ m.save("without-markers.html")
 Try a familiar route. Compare the distance and duration, open the map and check that the line follows the roads. The [coordinate order](coordinates.md) is still longitude first. `draw()`, `quick_map()` and `map_route()` still return Folium maps.
 
 See [Find a function](main.md#find-a-function) for geocoding, isochrones, geometry operations and the new export formats.
+
+## From 3.0.0 to 3.1.0
+
+The existing function arguments and return structures remain compatible. No dependencies have been added.
+
+- [`snap()`](api/routing.md#snap) finds nearby routable road locations using OSRM or Valhalla.
+- [`markers()`](api/visualisation.md#markers) draws coordinates with optional labels.
+- [`merge()`](api/visualisation.md#merge) combines layers from existing maps.
+- `map_route()`, `quick_map()` and `draw()` accept the optional string argument `tooltip`.
+- `map_geocode()` now labels markers with the requested place names. `map_geocode_route()` labels the line with the requested waypoint names by default; pass `tooltip=False` to disable it.

@@ -7,9 +7,9 @@ class PublicAPI(unittest.TestCase):
     def test_package_exports(self):
         names = (
             "route", "geocode_route", "geocode", "reverse_geocode", "request",
-            "isochrones", "geocode_isochrones", "map_route", "draw", "quick_map",
+            "isochrones", "geocode_isochrones", "snap", "map_route", "draw", "quick_map",
             "map_geocode", "map_geocode_route", "map_isochrones",
-            "map_geocode_isochrones", "linestring_route", "geojson_geometry",
+            "map_geocode_isochrones", "merge", "markers", "linestring_route", "geojson_geometry",
             "route_export", "point", "linestring", "simplify", "bounds",
             "centroid", "buffer", "intersects", "distance", "length", "reverse", "split",
         )

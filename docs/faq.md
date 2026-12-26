@@ -24,7 +24,7 @@ If you're building or analysing a street graph from OpenStreetMap data, [OSMnx](
 
 ## Do I need to run my own server?
 
-You need access to the appropriate service for routing, geocoding and travel-time areas. You can use a hosted service or run one yourself. See the [server table](quickstart.md#server-requirements) for each function.
+You need access to the appropriate service for routing, snapping, geocoding and travel-time areas. You can use a hosted service or run one yourself. See the [server table](quickstart.md#server-requirements) for each function.
 
 ## Why does localhost refuse the connection?
 
@@ -32,7 +32,7 @@ You need access to the appropriate service for routing, geocoding and travel-tim
 
 ## Can I use cartons offline?
 
-Geometry operations and `draw()` work locally. Routing and geocoding can also work without internet access if the services and their datasets are available on your network. For a fully offline map you also need local copies of the tiles, JavaScript and CSS used by the HTML file.
+Geometry operations, `draw()`, `markers()` and `merge()` work locally. Routing and geocoding can also work without internet access if the services and their datasets are available on your network. For a fully offline map you also need local copies of the tiles, JavaScript and CSS used by the HTML file.
 
 ## Why does my route go straight through buildings?
 
@@ -48,11 +48,19 @@ Check the engine and options. OSRM uses `trips` for optimised trips. Valhalla no
 
 ## Why is a function missing after installation?
 
-Check which copy of cartons Python imported with `python -c "import cartons; print(cartons.__file__)"`. If you're running 2.0.3.post1, [install the development version](installation.md#install-from-github) to use the new functions. If the path points to your own script named `cartons.py`, rename the script so Python can find the package.
+Check which copy of cartons Python imported with `python -c "import cartons; print(cartons.__file__)"`. If you're running an older version, [install the development version](installation.md#install-from-github) to use the new functions. If the path points to your own script named `cartons.py`, rename the script so Python can find the package.
 
 ## Can I change the map tiles?
 
-Yes. Use a configurable function such as `draw()` or `map_route()` and pass `tiles` and `attribution`. The [map example](examples.md#map_route) shows both. `quick_map()` uses a fixed MIERUNE layer. Check the [provider's credits](https://mierune.github.io/tiles/) before sharing maps.
+Yes. Use a configurable function such as `draw()` or `map_route()` and pass `tiles` and `attribution`. The [map example](examples.md#map_route) shows both. `markers()` and `merge()` accept `tiles` and `attr`. `quick_map()` uses a fixed MIERUNE layer. Check the [provider's credits](https://mierune.github.io/tiles/) before sharing maps.
+
+## Can I put a route and an isochrone on the same map?
+
+Yes. Pass the maps to [`merge()`](api/visualisation.md#merge). It copies the geographical layers into one map, including markers and tooltips, and fits the combined bounds.
+
+## How do I label a route or marker?
+
+Pass `tooltip="My route"` to `map_route()`, `quick_map()` or `draw()`. With `markers()`, supply a list of names matching the coordinate list. Geocoded markers and routes already use the requested place names by default.
 
 ## Where can I report a bug?
 

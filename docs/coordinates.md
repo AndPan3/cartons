@@ -12,7 +12,7 @@ zurich = (8.5417, 47.3769)
 waypoints = [bern, zurich]
 ```
 
-Use one pair for a point or the centre of an isochrone. Use at least two pairs for a route or a line. `reverse_geocode()` specifically requires a two-item tuple.
+Use one pair for a point or the centre of an isochrone. Use at least two pairs for a route or a line. For `snap()` and `markers()`, pass a list with one or more pairs, even if you only have one point. `reverse_geocode()` specifically requires a two-item tuple.
 
 ## Check your input
 
@@ -23,7 +23,7 @@ Use one pair for a point or the centre of an isochrone. Use at least two pairs f
 
 Both `(7.4442, 46.9469)` and `(46.9469, 7.4442)` pass a range check. Only the first pair lands in Bern. If a route starts thousands of kilometres away, check the order before changing the server.
 
-The shared validator for routes, lines and `draw()` accepts integers and floats within these ranges. It rejects booleans and numeric strings. Single-point functions such as `point()`, `isochrones()` and `reverse_geocode()` do less validation, so check the values before passing them in.
+The shared validator for routes, lines, `draw()`, `snap()` and `markers()` accepts integers and floats within these ranges. It rejects booleans and numeric strings. Single-point functions such as `point()`, `isochrones()` and `reverse_geocode()` do less validation, so check the values before passing them in.
 
 ## Maps and GeoJSON
 
