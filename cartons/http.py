@@ -286,3 +286,6 @@ def snap(
                         url = f"{base_url}/nearest/v1/{profile}/{lon},{lat}?number=1"
                         results.append(request("get",url,"json"))
                 return results
+        else:
+                raise ValueError("cartons: Unsupported engine | only OSRM or Valhalla")
+        #TODO: STANDARDIZE RESPONSE FORMATS
