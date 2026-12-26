@@ -7,7 +7,7 @@ The first map works with the published 2.0.3.post1 release and the development b
 | Version | Command |
 |---|---|
 | Published release | `pip install cartons` |
-| 3.0.0 development version for all examples on this page | `python -m pip install "git+https://github.com/AndPan3/cartons.git@cartons-dev"` |
+| 3.1.0 development version for all examples on this page | `python -m pip install "git+https://github.com/AndPan3/cartons.git@cartons-dev"` |
 
 See [Installation](installation.md) if you're setting up a Python environment.
 
@@ -37,11 +37,11 @@ Installing cartons gives you a Python client. Your service supplies the road net
 | Valhalla | `https://valhalla1.openstreetmap.de` | [Interactive demo](https://valhalla.openstreetmap.de/) · [API and usage](https://valhalla.github.io/valhalla/#demo-server) |
 | Nominatim | `https://nominatim.openstreetmap.org` | [Project](https://nominatim.org/) · [Usage policy](https://operations.osmfoundation.org/policies/nominatim/) |
 
-Pass a base URL to cartons. It adds paths such as `/route`, `/search` and `/isochrone` for you. For Valhalla, notice the **1** in the API hostname.
+Pass a base URL to cartons. It adds paths such as `/route`, `/nearest`, `/locate`, `/search` and `/isochrone` for you. For Valhalla, notice the **1** in the API hostname.
 
 ### Using public services
 
-- Read each provider's usage policy before sending requests. The [OSRM demo](https://map.project-osrm.org/about.html) permits at most one request per second. The Valhalla demo also limits traffic.
+- Read each provider's usage policy before sending requests. The [OSRM demo](https://map.project-osrm.org/about.html) permits at most one request per second. The Valhalla demo also limits traffic. OSRM `snap()` makes one request per coordinate without a delay; use a local server for batches or pace separate calls yourself.
 - For public Nominatim, identify your application with a descriptive user agent, credit OpenStreetMap contributors and keep the whole application within one request per second. Cache repeated results. The delay between lookups in a single cartons call cannot coordinate concurrent calls.
 - The routing helpers use fixed request headers. If your service requires custom identification headers, use a suitable proxy or your own deployment. Avoid sending private addresses to public demos.
 
@@ -49,8 +49,8 @@ Pass a base URL to cartons. It adds paths such as `/route`, `/search` and `/isoc
 
 | Functions | Service needed |
 |---|---|
-| `draw()` and all [geometry functions](main.md#geometry) | None to create the object |
-| `route()`, `quick_map()`, `map_route()` | OSRM or Valhalla |
+| `draw()`, `markers()`, `merge()` and all [geometry functions](main.md#geometry) | None to create the object |
+| `route()`, `snap()`, `quick_map()`, `map_route()` | OSRM or Valhalla |
 | `linestring_route()`, `geojson_geometry()`, `route_export()` | OSRM or Valhalla |
 | `geocode()`, `reverse_geocode()`, `map_geocode()` | Nominatim |
 | `geocode_route()`, `map_geocode_route()` | Nominatim plus OSRM or Valhalla |
@@ -62,7 +62,7 @@ Opening a saved map may still require internet access for tiles, JavaScript and 
 
 ## Follow the roads
 
-The examples below use **cartons 3.0.0** and assume you have local services with Swiss road data. Replace `localhost` and the port with your server's address as needed. Each example works independently.
+The examples below use **cartons 3.1.0** and assume you have local services with Swiss road data. Replace `localhost` and the port with your server's address as needed. Each example works independently.
 
 ### OSRM
 
@@ -92,6 +92,7 @@ m = cartons.quick_map(
     [(7.4442, 46.9469), (8.5417, 47.3769)],
     "auto",
     engine="valhalla",
+    tooltip="Bern → Zürich",
 )
 m.save("road-route.html")
 ```
@@ -112,3 +113,20 @@ Pass these settings inside the `options` dictionary of `route()`. For `geocode_r
 You can combine `trip` with `geojson`. A matrix cannot be combined with either. For response keys, see [reading route results](migration.md#read-a-route-response).
 
 Next, try [a map with markers](examples.md#map_route) or [an isochrone map](examples.md#map_isochrones).
+
+## Combine maps
+
+Create a line and some labelled markers, then save them together. No routing server is required for this example.
+
+```python
+import cartons
+
+coords = [(7.4442, 46.9469), (8.5417, 47.3769)]
+
+line = cartons.draw(coords, tooltip="Bern → Zürich")
+stops = cartons.markers(coords, ["Bern", "Zürich"])
+m = cartons.merge([line, stops])
+m.save("combined.html")
+```
+
+Hover over the line or markers to read their names. You can also merge routed maps and [isochrone maps](examples.md#map_isochrones).

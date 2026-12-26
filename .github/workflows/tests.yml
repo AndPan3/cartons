@@ -38,5 +38,14 @@ jobs:
       - name: Test draw
         run: python otherfiles/Testing/draw.py
 
+      - name: Test snap
+        run: python otherfiles/Testing/snap.py
+
+      - name: Test markers
+        run: python otherfiles/Testing/markers.py
+
+      - name: Test merge
+        run: python otherfiles/Testing/merge.py
+
       - name: Test formats
         run: python otherfiles/Testing/formats.py

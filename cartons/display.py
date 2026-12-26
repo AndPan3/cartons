@@ -1,5 +1,6 @@
 from .http import route
 import folium
+import copy
 import time
 from .helpers import Coordinates, _to_folium, _markers, _check_coords
 from .http import geocode, geocode_route, geocode_isochrones, isochrones
@@ -13,7 +14,8 @@ def map_route(
         color:str, weight:int,
         tiles:str,attribution:str,
         engine = "osrm",
-        marker: bool= True):
+        marker: bool= True,
+        tooltip : str = ""):
 
     
     getroute=route(base_url, coords, osrm_profile, engine, {"geojson":True})
@@ -29,10 +31,14 @@ def map_route(
     )
     _markers(marker, foliummarkercoords, m)
     
+    if tooltip == "":
+        tooltip = None
+
     folium.PolyLine(
         foliumcoords,
         color=color,
-        weight=weight
+        weight=weight,
+        tooltip=tooltip
     ).add_to(m)
     m.fit_bounds(foliumcoords)
     return m
@@ -42,7 +48,8 @@ def draw(
         color="blue", 
         weight=5,
         tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
-        attribution="© MIERUNE"):
+        attribution="© MIERUNE",
+        tooltip : str = ""):
 
     _check_coords(coords)
     foliumcoords = _to_folium(coords) 
@@ -53,10 +60,14 @@ def draw(
         control_scale=True,
     )
 
+    if tooltip == "":
+        tooltip = None
+
     folium.PolyLine(
         foliumcoords,
         color=color,
-        weight=weight
+        weight=weight,
+        tooltip=tooltip
     ).add_to(mc)
     mc.fit_bounds(foliumcoords)
 
@@ -67,6 +78,7 @@ def quick_map(
         coords: Coordinates,
         osrm_profile: str,
         engine = "osrm",
+        tooltip : str = ""
 ):
     getroute=route(base_url,
                     coords,
@@ -76,6 +88,10 @@ def quick_map(
 
     routecoords = getroute["routes"][0]["geometry"]["coordinates"]
     foliumcoords = _to_folium(routecoords)
+
+    if tooltip == "":
+        tooltip = None
+
     sm = folium.Map(
         tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
         attr="Copyright: © MIERUNE",
@@ -86,7 +102,8 @@ def quick_map(
     folium.PolyLine(
         foliumcoords,
         color="red",
-        weight=5
+        weight=5,
+        tooltip = tooltip
     ).add_to(sm)
     sm.fit_bounds(foliumcoords)
     return sm
@@ -122,8 +139,8 @@ def map_geocode(
 
     geocoded_coords = _to_folium(geocoded_coords)
 
-    for coord in geocoded_coords:
-        folium.Marker(coord).add_to(mc)
+    for coord, location in zip(geocoded_coords, locations):
+        folium.Marker(coord, tooltip=location).add_to(mc)
     mc.fit_bounds(geocoded_coords, max_zoom=16)
     return mc
 
@@ -145,17 +162,23 @@ def map_geocode_route(
     geocoding_timeout : int = 30,
     geocoding_interval : float = 1.0,
 
+    tooltip : bool = True
+
 ):
     routing_options = routing_options.copy()
     routing_options["geojson"] = True
 
+    if tooltip:
+        tooltip = " → ".join(requested_waypoints)
+    else:
+        tooltip = ""
     route = geocode_route(requested_waypoints,routing_base_url, routing_profile, routing_engine, routing_options, geocoding_base_url,geocoding_user_agent,geocoding_timeout = geocoding_timeout, geocoding_interval=geocoding_interval)
     if "trips" in route:
         coordinates = route["trips"][0]["geometry"]["coordinates"]
-        return draw(coordinates,color,weight,tiles,attribution)
+        return draw(coordinates,color,weight,tiles,attribution,tooltip)
     else:
         coordinates = route["routes"][0]["geometry"]["coordinates"]
-        return draw(coordinates,color,weight,tiles,attribution)
+        return draw(coordinates,color,weight,tiles,attribution,tooltip)
 
 def map_isochrones(base_url : str, coords : tuple, profile : str, minutes : list[int], tiles:str, attribution:str):
     
@@ -202,4 +225,57 @@ def map_geocode_isochrones(
 
     geocoding_result = geocode(nominatim_base_url,location,user_agent,True,nominatim_timeout)
     return map_isochrones(valhalla_base_url,geocoding_result,valhalla_profile,minutes,tiles,attribution)
+
+def merge(
+    maps: list,
+    tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
+    attr="Copyright: © MIERUNE"
+):
+    map = folium.Map(
+        tiles= tiles,
+        attr = attr
+    )
+    for m in maps:
+        for child in m._children.values():
+            if isinstance(child, (folium.TileLayer, folium.FitBounds, folium.LayerControl)):
+                continue
+            copied = copy.deepcopy(child)
+            copied.add_to(map)
+
+    if map.get_bounds() == [[None,None],[None,None]]:
+        raise ValueError("cartons: Map is empty")
+    else:
+        map.fit_bounds(map.get_bounds())
+    return map
+
+def markers(
+    coords : list,
+    tooltip : list,
+    tiles="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
+    attr="Copyright: © MIERUNE"
+):
+    if tooltip and len(tooltip) != len(coords):
+        raise ValueError("Cartons: Tooltip and coordinate counts must match.")
     
+    if len(coords) == 1:
+        _check_coords(coords, y=False)
+    else:
+        _check_coords(coords)
+    coords = _to_folium(coords)
+    m = folium.Map(
+        tiles=tiles,
+        attr = attr
+    )
+    if tooltip != []:
+        for coord, name in zip(coords, tooltip):
+            folium.Marker(
+                location = coord,
+                tooltip = name
+            ).add_to(m)
+    else:
+        for coord in coords:
+            folium.Marker(
+                location = coord,
+            ).add_to(m)
+    m.fit_bounds(coords, max_zoom=16)
+    return m

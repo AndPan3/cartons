@@ -2,7 +2,7 @@
 
 [Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
-cartons supports OSRM and Valhalla. OSRM is the default engine. Use the [base URL of your server](../quickstart.md#servers) and supply [longitude, latitude pairs](../coordinates.md).
+cartons supports OSRM and Valhalla. OSRM is the default engine for `route()`. Valhalla is the default engine for `snap()`. Use the [base URL of your server](../quickstart.md#servers) and supply [longitude, latitude pairs](../coordinates.md).
 
 ## route()
 
@@ -132,3 +132,80 @@ print(result["routes"][0]["duration"])
 **Dependencies:** Requests | **Works offline:** With local routing and geocoding servers
 
 **External services:** Nominatim and either OSRM or Valhalla.
+
+---
+
+## snap()
+
+### What it does
+
+Finds the nearest routable road locations for one or more coordinates using OSRM or Valhalla. This is useful when GPS coordinates or geocoded locations lie slightly away from the road network.
+
+OSRM sends one request per coordinate to its nearest service. Valhalla sends all coordinates in a single request to its locate service. This does not calculate a route.
+
+### Parameters
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `base_url` | `str` | Yes | — | Routing server URL |
+| `coords` | `list` | Yes | — | One or more coordinate pairs in longitude, latitude order |
+| `profile` | `str` | Yes | — | Routing profile, e.g. `"driving"` for OSRM or `"auto"` for Valhalla |
+| `engine` | `str` | No | `"valhalla"` | Routing engine, `"osrm"` or `"valhalla"` |
+
+### Example
+
+```python
+import cartons
+
+coords = [(7.9435, 47.2875), (8.0450, 47.3925)]
+
+result = cartons.snap(
+    base_url="http://localhost:5000",
+    coords=coords,
+    profile="driving",
+    engine="osrm"
+)
+
+for entry in result:
+    waypoint = entry["waypoints"][0]
+    print(waypoint["location"], waypoint["distance"])
+```
+
+For Valhalla, use `engine="valhalla"` and a Valhalla profile.
+
+```python
+result = cartons.snap(
+    base_url="http://localhost:8002",
+    coords=coords,
+    profile="auto"
+)
+
+for location in result:
+    if location["edges"]:
+        edge = location["edges"][0]
+        print(edge["correlated_lon"], edge["correlated_lat"])
+```
+
+### Returns
+
+`list` containing the routing server's decoded JSON responses. The response structure is not standardised between the two engines.
+
+| Engine | Where to look in each entry |
+|---|---|
+| OSRM | `waypoints[0]["location"]` contains the snapped longitude, latitude pair; `distance` gives the distance in metres |
+| Valhalla | `edges` contains candidate road edges with `correlated_lon` and `correlated_lat` |
+
+Check that a candidate exists before accessing the first waypoint or edge. Valhalla may return more than one candidate.
+
+### Common errors
+
+- `ValueError` — Empty coordinate list or invalid coordinates.
+- `ValueError` — Unsupported engine; only OSRM and Valhalla are supported.
+- `requests.exceptions.HTTPError` — Snapping request failed.
+- `requests.exceptions.Timeout` — Request timed out.
+
+> **Important** — When using public OSRM services, follow their rate limits: cartons does not delay the individual snapping requests within a call.
+
+**Dependencies:** Requests | **Works offline:** With a local routing server
+
+**External services:** OSRM or Valhalla.
