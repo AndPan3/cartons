@@ -1,6 +1,9 @@
 import requests
 from .helpers import _check_coords
 import time
+
+# questions? check our reddit community out at https://www.reddit.com/r/cartonspython/
+
 def route(
     base_url: str,
     coords: list,

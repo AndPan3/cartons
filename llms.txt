@@ -13,6 +13,7 @@
 - [GitHub repository](https://github.com/AndPan3/cartons)
 - [PyPI](https://pypi.org/project/cartons/)
 - [Licence — MIT](./LICENSE)
+- [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 ## cartons (quickly explained)
 

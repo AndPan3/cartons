@@ -1,6 +1,7 @@
 # cartons documentation
 
-[Home](index.md) · [GitHub](https://github.com/AndPan3/cartons) · [PyPI](https://pypi.org/project/cartons/)
+[Home](index.md) · [GitHub](https://github.com/AndPan3/cartons) · [PyPI](https://pypi.org/project/cartons/) · [Reddit community](https://www.reddit.com/r/cartonspython/)
+
 
 ## Guides
 
@@ -61,3 +62,7 @@ Try the [geometry examples](examples.md#geometry) and check the [measurement uni
 ### HTTP
 
 Use [`request()`](api/http.md#request) to send an HTTP request and select the part of the response you need.
+
+## Questions?
+
+Check our [Reddit community](https://www.reddit.com/r/cartonspython/) out!

@@ -1,6 +1,6 @@
 # Installation
 
-[Documentation](main.md) · [Quickstart](quickstart.md)
+[Documentation](main.md) · [Quickstart](quickstart.md) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 Use **Python 3.10 or newer**. Choose the [development branch](#install-from-github) for the 3.0.0 examples or [PyPI](#install-from-pypi) for the published release.
 

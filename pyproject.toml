@@ -31,6 +31,7 @@ Documentation = "https://github.com/AndPan3/cartons/blob/main/docs/main.md"
 Branding = "https://github.com/AndPan3/cartons/blob/main/otherfiles/brand/branding.md"
 Roadmap = "https://github.com/AndPan3/cartons/blob/main/roadmap.md"
 "AI Documentation" = "https://raw.githubusercontent.com/AndPan3/cartons/main/llms.txt"
+"Reddit Community" = "https://www.reddit.com/r/cartonspython/"
 "Full AI Documentation" = "https://raw.githubusercontent.com/AndPan3/cartons/main/otherfiles/more-information/full-llms.txt"
 
 [tool.setuptools.packages.find]

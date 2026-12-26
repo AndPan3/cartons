@@ -16,6 +16,7 @@ cartons is an open-source Python library from Switzerland for working with route
 ## Where to find what
 
 Start with the [quickstart](quickstart.md) to draw your first map. The [documentation guide](main.md) lists every page and all 28 public functions.
+If you don't understand something, just check our [Reddit community](https://www.reddit.com/r/cartonspython/) out!
 
 ## Capabilities
 

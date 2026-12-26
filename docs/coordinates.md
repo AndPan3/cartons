@@ -60,3 +60,7 @@ print(cartons.length([(7, 47), (8, 47)]))  # 1.0 degree
 ```
 
 To find **driving distance in metres**, read the [OSRM route result](examples.md#route). To measure a geometry in metres, project it into a suitable metric coordinate system and perform the calculation directly in Shapely.
+
+## Questions?
+
+Check our [Reddit community](https://www.reddit.com/r/cartonspython/) out!

@@ -1,6 +1,6 @@
 # Visualisation
 
-[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers)
+[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 cartons uses Folium to create interactive maps. All visualisation functions return a `folium.Map` object, allowing you to customise the map further or save it as an HTML file.
 

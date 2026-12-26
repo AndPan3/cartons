@@ -8,6 +8,8 @@ from shapely import to_wkt, to_wkb, to_geojson, to_ragged_array
 import shapely
 import warnings
 
+# questions? check our reddit community out at https://www.reddit.com/r/cartonspython/
+
 def linestring(coords):
     _check_coords(coords)
     return LineString(coords)
