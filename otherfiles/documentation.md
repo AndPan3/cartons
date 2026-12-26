@@ -299,7 +299,8 @@ cartons does not host or proxy map tiles.
 
 Routing can work without an internet connection if a reachable local OSRM or Valhalla server is available. `draw()` requires no routing server. To display maps completely offline, ensure the map tiles and any JavaScript, CSS or other assets required by the generated Folium HTML are available locally.
 
-
+## Questions?
+Check our [Reddit community](https://www.reddit.com/r/cartonspython/) out. Ask a question or find a post!
 ## Privacy
 
 OSRM receives coordinates in the URL, which may appear in server logs. Valhalla receives them in the POST body. Saved HTML contains the coordinates needed to draw the map. Opening it may contact external tile and asset providers. Choose services and file-sharing settings appropriate for your data.

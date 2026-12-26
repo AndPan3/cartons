@@ -29,3 +29,5 @@ from .formats import reverse
 from .formats import split
 from .formats import point
 from .formats import linestring
+
+# questions? check our reddit community out at https://www.reddit.com/r/cartonspython/

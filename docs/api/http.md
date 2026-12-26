@@ -1,6 +1,6 @@
 # HTTP utilities
 
-[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers)
+[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 cartons provides a general-purpose HTTP request function built on Requests.
 

@@ -1,6 +1,6 @@
 # Quickstart
 
-[Documentation](main.md) · [Installation](installation.md) · [Examples](examples.md)
+[Documentation](main.md) · [Installation](installation.md) · [Examples](examples.md) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 The first map works with the published 2.0.3.post1 release and the development branch. Pick **one** install command.
 

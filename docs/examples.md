@@ -1,6 +1,6 @@
 # Examples
 
-[Documentation](main.md) · [Installation](installation.md) · [Server guide](quickstart.md#servers)
+[Documentation](main.md) · [Installation](installation.md) · [Server guide](quickstart.md#servers) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 Each example runs on its own with the [3.0.0 development version](installation.md#install-from-github). For a first try without a server, jump to [Geometry](#geometry).
 

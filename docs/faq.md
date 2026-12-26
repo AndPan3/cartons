@@ -8,6 +8,10 @@ Why not?
 
 The official mascot of cartons is a mallard (*Anas platyrhynchos*). 🦆
 
+## Help
+
+Hmmmmm you could check out [Reddit community](https://www.reddit.com/r/cartonspython/) out.
+
 ## What order do the coordinates go in?
 
 **Longitude, latitude.** For Bern, use `(7.4442, 46.9469)`. cartons handles the conversion to Folium's order. See [Coordinates](coordinates.md) if you're adding your own markers.

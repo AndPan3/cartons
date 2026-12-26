@@ -1,6 +1,9 @@
 import folium
 from collections.abc import Sequence
 import requests
+
+# questions? check our reddit community out at https://www.reddit.com/r/cartonspython/
+
 def _to_folium(coords):
     return [[lat, lon] for lon, lat in coords]
 

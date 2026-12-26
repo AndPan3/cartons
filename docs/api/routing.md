@@ -1,6 +1,6 @@
 # Routing
 
-[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers)
+[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 cartons supports OSRM and Valhalla. OSRM is the default engine. Use the [base URL of your server](../quickstart.md#servers) and supply [longitude, latitude pairs](../coordinates.md).
 

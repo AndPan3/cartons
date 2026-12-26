@@ -1,6 +1,6 @@
 # Geocoding
 
-[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers)
+[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 cartons supports forward and reverse geocoding through Nominatim-compatible servers. The examples assume a local Nominatim service on port 8080.
 

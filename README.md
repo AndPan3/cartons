@@ -69,7 +69,7 @@ Because I like ducks.
 ## Links
 
 ### Project
-
+- [Reddit community](https://www.reddit.com/r/cartonspython/)
 - [GitHub repository](https://github.com/AndPan3/cartons)
 - [PyPI](https://pypi.org/project/cartons/)
 - [Releases](https://github.com/AndPan3/cartons/releases)

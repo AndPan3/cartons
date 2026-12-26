@@ -1,6 +1,6 @@
 # Formats and exports
 
-[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers)
+[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 Convert route geometry into different representations for further processing, storage and interoperability. Each function requests a route from [OSRM or Valhalla](routing.md). Coordinates stay in [longitude, latitude order](../coordinates.md).
 

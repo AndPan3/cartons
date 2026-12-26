@@ -3,6 +3,9 @@ import folium
 import time
 from .helpers import Coordinates, _to_folium, _markers, _check_coords
 from .http import geocode, geocode_route, geocode_isochrones, isochrones
+
+# questions? check our reddit community out at https://www.reddit.com/r/cartonspython/
+
 def map_route(
         base_url, 
         coords: Coordinates, 

@@ -1,6 +1,6 @@
 # Migrating from 2.0.3.post1 to 3.0.0
 
-[Documentation](main.md) · [Installation](installation.md) · [Examples](examples.md)
+[Documentation](main.md) · [Installation](installation.md) · [Examples](examples.md) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 The biggest change is what you get back from `route()`. cartons now sends requests directly with Requests and returns the routing server's decoded JSON. Code that reads attributes such as `result.distance` needs updating.
 

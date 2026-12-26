@@ -1,6 +1,6 @@
 # Geometry
 
-[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers)
+[Documentation](../main.md) · [Examples](../examples.md) · [Server guide](../quickstart.md#servers) · [Reddit community](https://www.reddit.com/r/cartonspython/)
 
 cartons provides geometry operations using Shapely. All functions in this category run locally. A `Coordinates` input is a sequence of at least two [longitude, latitude pairs](../coordinates.md).
 
