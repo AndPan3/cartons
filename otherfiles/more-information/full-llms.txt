@@ -158,6 +158,7 @@ Both routing functions return the routing server's decoded JSON response.
 - Valhalla sends one POST request to /locate with all locations
   and verbose enabled. The response is a list of locations with
   candidate edges, including correlated_lon and correlated_lat.
+- Unsupported engine names raise ValueError without sending a request.
 - The two engines' response structures are not standardised.
   For multiple OSRM points, respect the server's request limits.
 
