@@ -56,6 +56,12 @@ class SnapTests(RoutingCase):
                     snap(BASE, points, profile, engine)
         self.send.assert_not_called()
 
+    def test_unsupported_engine_never_sent(self):
+        for engine in ("unsupported", " Google Maps ", ""):
+            with self.subTest(engine=engine), self.assertRaisesRegex(ValueError, "Unsupported engine"):
+                snap(BASE, POINTS[:1], "driving", engine)
+        self.send.assert_not_called()
+
     def test_http_errors(self):
         for engine, profile in ENGINES:
             with self.subTest(engine=engine):

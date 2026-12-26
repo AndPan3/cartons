@@ -200,10 +200,11 @@ Check that a candidate exists before accessing the first waypoint or edge. Valha
 ### Common errors
 
 - `ValueError` — Empty coordinate list or invalid coordinates.
+- `ValueError` — Unsupported engine; only OSRM and Valhalla are supported.
 - `requests.exceptions.HTTPError` — Snapping request failed.
 - `requests.exceptions.Timeout` — Request timed out.
 
-> **Important** — Use a supported engine name; an unsupported engine currently returns `None`. When using public OSRM services, follow their rate limits: cartons does not delay the individual snapping requests within a call.
+> **Important** — When using public OSRM services, follow their rate limits: cartons does not delay the individual snapping requests within a call.
 
 **Dependencies:** Requests | **Works offline:** With a local routing server
 
