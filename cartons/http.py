@@ -256,3 +256,33 @@ def geocode_route(
 
         route_result = route(routing_base_url,geocoded_coords,routing_profile,routing_engine,routing_options)
         return route_result
+def snap(
+        base_url : str,
+        coords : list,
+        profile : str,
+        engine : str = "valhalla"
+):
+        base_url = base_url.strip().rstrip("/")
+        engine = engine.lower().strip()
+        if len(coords) == 1:
+                _check_coords(coords, y=False)
+        else:
+                _check_coords(coords)
+        if engine == "valhalla":
+                url = f"{base_url}/locate"
+                payload = {
+                        "locations": [
+                        {"lon": lon, "lat": lat}
+                        for lon, lat in coords
+                        ],
+                        "costing" : profile,
+                        "verbose" : True
+                }
+                result = request("POST", url, "json", json=payload)
+                return result
+        if engine == "osrm":
+                results = []
+                for lon, lat in coords:
+                        url = f"{base_url}/nearest/v1/{profile}/{lon},{lat}?number=1"
+                        results.append(request("get",url,"json"))
+                return results
