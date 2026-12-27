@@ -4,7 +4,7 @@ import copy
 import time
 from .helpers import Coordinates, _to_folium, _markers, _check_coords
 from .http import geocode, geocode_route, geocode_isochrones, isochrones
-
+from .osm import osm_geojson
 # questions? check our reddit community out at https://www.reddit.com/r/cartonspython/
 
 def map_route(
@@ -278,4 +278,58 @@ def markers(
                 location = coord,
             ).add_to(m)
     m.fit_bounds(coords, max_zoom=16)
+    return m
+
+def map_osm(
+    data : dict,
+    name : str = "OSM Features",
+    tiles : str ="https://tile.mierune.co.jp/mierune/{z}/{x}/{y}@2x.webp",
+    attr : str ="Copyright: © MIERUNE",
+    tooltip : bool = False
+            ):
+    geojson = osm_geojson(data)
+    address = []
+    if tooltip:
+        for feature in geojson["features"]:
+            properties = feature.get("properties")
+            tags = properties.get("tags", {})
+            name1 = tags.get("name", "")
+            amenity = tags.get("amenity", "")
+            street = tags.get("addr:street","")
+            housenumber = tags.get("addr:housenumber","")
+            postcode = tags.get("addr:postcode","")
+            city = tags.get("addr:city","")
+            for thing in (street, housenumber, postcode, city):
+                thing.strip()
+            properties["name"] = name1
+            properties["amenity"] = amenity
+            properties["address"] = f"{street} {housenumber}, {postcode} {city}"
+            if not any([street, housenumber, postcode, city]):
+                properties["address"] = "Unknown address"
+                continue
+            if  not any ([street, housenumber]):
+                properties["address"] = f"{postcode} {city}"
+                continue
+            if not street:
+                properties["address"] = f"No street found | {postcode} {city}"
+                continue           
+            if not any([city, postcode]):
+                properties["address"] = f"{street} {housenumber}"
+                continue
+    if not geojson["features"]:
+        raise ValueError("cartons: geojson is empty")
+
+    m = folium.Map(
+        tiles=tiles,
+        attr = attr,
+    )
+
+    layer = folium.GeoJson(geojson,name=name)
+    if tooltip == True:
+        tooltip = folium.GeoJsonTooltip(fields=["name", "amenity", "address"])
+        tooltip.add_to(layer)
+
+    layer.add_to(m)
+    bounds = m.get_bounds()
+    m.fit_bounds(bounds)
     return m

@@ -16,6 +16,7 @@ from .display import map_geocode_isochrones
 from .display import map_isochrones
 from .display import merge
 from .display import markers
+from .display import map_osm
 
 from .formats import linestring_route
 from .formats import geojson_geometry
