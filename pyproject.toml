@@ -14,7 +14,8 @@ dependencies = [
   "folium",
   "shapely>=2.0",
   "requests",
-  "osm2geojson"
+  "osm2geojson",
+  "networkx"
 ]
 
 classifiers = [

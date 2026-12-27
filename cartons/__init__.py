@@ -14,6 +14,7 @@ from .display import map_geocode
 from .display import map_geocode_route
 from .display import map_geocode_isochrones
 from .display import map_isochrones
+from .display import duck
 from .display import merge
 from .display import markers
 from .display import map_osm

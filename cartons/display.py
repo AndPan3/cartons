@@ -209,6 +209,18 @@ def map_isochrones(base_url : str, coords : tuple, profile : str, minutes : list
 
     mc.fit_bounds(layer.get_bounds())
     return mc
+def duck(bow : bool = False):
+    if bow == False:
+        print(f"      __")
+        print(f"    <(o )___")
+        print(f"   (  ._>   )")
+        print(f"  ~^~^~^~^~^~^~")
+    elif bow == True:
+        print(f"      ><")
+        print(f"    <(o )___")
+        print(f"   (  ._>   )")
+        print(f"  ~^~^~^~^~^~^~")
+
 
 def map_geocode_isochrones(
             valhalla_base_url : str, 
